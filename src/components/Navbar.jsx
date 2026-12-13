@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Compass, GraduationCap, LogOut, Menu, ShieldCheck, X } from 'lucide-react';
+import { GraduationCap, LogOut, Menu, ShieldCheck, X } from 'lucide-react';
 
 const NAV_LINKS = [
   { id: 'explore-journeys', label: 'Explore 9 Journeys' },
@@ -57,9 +57,11 @@ export default function Navbar({
               }}
               className="group flex cursor-pointer items-center gap-3 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F59E0B]"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#F59E0B]/40 bg-[#1F1736] shadow-sm transition-transform duration-200 group-hover:scale-105 group-hover:border-[#E11D74]/70">
-                <Compass className="h-5 w-5 text-[#FACC15]" aria-hidden="true" />
-              </span>
+              <img
+                src="/logo.png"
+                alt="Safar Unscripted"
+                className="h-11 w-11 shrink-0 rounded-full border border-white/20 object-cover transition-transform duration-200 group-hover:scale-105"
+              />
               <span className="flex flex-col">
                 <span className="font-display text-lg font-extrabold tracking-tight text-[#FFFBF2] sm:text-xl">
                   Safar{' '}

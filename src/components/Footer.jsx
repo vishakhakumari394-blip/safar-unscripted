@@ -1,4 +1,4 @@
-import { Compass, Mail, Phone, Quote, ShieldCheck } from 'lucide-react';
+import { Mail, MessageCircle, Phone, Quote, ShieldCheck } from 'lucide-react';
 import { TRIPS } from '../data/tripsData';
 
 export default function Footer({
@@ -47,10 +47,12 @@ export default function Footer({
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           {/* Brand Column */}
           <div className="md:col-span-4">
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#F59E0B]/35 bg-[#140E24] text-[#F59E0B]">
-                <Compass className="h-5 w-5" aria-hidden="true" />
-              </span>
+            <div className="flex items-center gap-3.5">
+              <img
+                src="/logo.png"
+                alt="Safar Unscripted"
+                className="h-16 w-16 shrink-0 rounded-full border border-white/20 object-cover"
+              />
               <div>
                 <p className="font-display text-lg font-extrabold text-[#FFFBF2]">
                   Safar Unscripted
@@ -70,7 +72,7 @@ export default function Footer({
           </div>
 
           {/* All 9 Journeys Quick Links */}
-          <div className="md:col-span-5">
+          <div className="md:col-span-4">
             <h3 className="font-display text-sm font-bold tracking-wider text-[#FFFBF2] uppercase">
               All 9 Curated Destinations
             </h3>
@@ -87,48 +89,65 @@ export default function Footer({
                 </li>
               ))}
             </ul>
+            <div className="mt-5 flex flex-wrap gap-3 border-t border-[#FFFBF2]/10 pt-3 text-xs">
+              <button
+                type="button"
+                onClick={() => onNavigateSection('plan-your-trip')}
+                className="cursor-pointer font-semibold text-[#D8D0E8] transition-colors hover:text-[#FACC15]"
+              >
+                Trip Wizard
+              </button>
+              <button
+                type="button"
+                onClick={onOpenReviewsPage}
+                className="cursor-pointer font-semibold text-[#D8D0E8] transition-colors hover:text-[#FACC15]"
+              >
+                Student Reviews
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigateSection('campus-groups')}
+                className="cursor-pointer font-semibold text-[#D8D0E8] transition-colors hover:text-[#FACC15]"
+              >
+                Campus Groups
+              </button>
+            </div>
           </div>
 
-          {/* Platform & Student Desk */}
-          <div className="md:col-span-3">
+          {/* Contact Us Column */}
+          <div className="md:col-span-4">
             <h3 className="font-display text-sm font-bold tracking-wider text-[#FFFBF2] uppercase">
-              Platform &amp; Student Desk
+              Contact Us
             </h3>
-            <ul className="mt-4 space-y-2.5 text-xs text-[#D8D0E8]">
+            <ul className="mt-4 space-y-3 text-xs text-[#D8D0E8]">
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigateSection('plan-your-trip')}
-                  className="cursor-pointer text-[#D8D0E8] transition-colors hover:text-[#FACC15]"
+                <a
+                  href="mailto:sidharth.kumar.28n@jaipuria.ac.in"
+                  className="inline-flex items-center gap-2 font-medium text-[#D8D0E8] transition-colors hover:text-[#FACC15]"
                 >
-                  4-Step Trip Recommender Wizard
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={onOpenReviewsPage}
-                  className="cursor-pointer text-[#D8D0E8] transition-colors hover:text-[#FACC15]"
-                >
-                  Verified Student Stories &amp; Reviews
-                </button>
+                  <Mail className="h-4 w-4 shrink-0 text-[#F59E0B]" aria-hidden="true" />
+                  <span className="break-all">sidharth.kumar.28n@jaipuria.ac.in</span>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigateSection('campus-groups')}
-                  className="cursor-pointer text-[#D8D0E8] transition-colors hover:text-[#FACC15]"
+                <a
+                  href="tel:+917903079042"
+                  className="inline-flex items-center gap-2 font-medium text-[#D8D0E8] transition-colors hover:text-[#FACC15]"
                 >
-                  Campus Groups
-                </button>
+                  <Phone className="h-4 w-4 shrink-0 text-[#14B8A6]" aria-hidden="true" />
+                  <span>+91 7903079042</span>
+                </a>
               </li>
-              <li className="flex items-center gap-2 pt-2">
-                <Mail className="h-3.5 w-3.5 shrink-0 text-[#F59E0B]" aria-hidden="true" />
-                <span>campus@safarunscripted.in</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <Phone className="h-3.5 w-3.5 shrink-0 text-[#F59E0B]" aria-hidden="true" />
-                <span>+91 98100 00000 (24×7 Helpline)</span>
+              <li className="pt-1">
+                <a
+                  href="https://wa.me/917903079042?text=Hi%20Safar%20Unscripted!%20I%20want%20to%20enquire%20about%20a%20trip."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#10B981] to-[#14B8A6] px-4 py-2 text-xs font-extrabold text-[#140E24] shadow-md transition-all hover:brightness-110"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>Chat on WhatsApp</span>
+                </a>
               </li>
             </ul>
           </div>

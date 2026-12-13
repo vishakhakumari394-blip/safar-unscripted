@@ -1,5 +1,14 @@
 import { useEffect, useRef } from 'react';
-import { CheckCircle2, Download, FileText, PhoneCall, ShieldAlert, X } from 'lucide-react';
+import {
+  CheckCircle2,
+  Download,
+  FileText,
+  Mail,
+  MessageCircle,
+  PhoneCall,
+  ShieldAlert,
+  X,
+} from 'lucide-react';
 
 export default function OfflinePackModal({ isOpen, onClose, trip, offlinePack }) {
   const dialogRef = useRef(null);
@@ -129,6 +138,35 @@ export default function OfflinePackModal({ isOpen, onClose, trip, offlinePack })
                   <p className="mt-0.5 font-mono text-sm font-bold text-[#F59E0B]">{em.number}</p>
                 </div>
               ))}
+            </div>
+
+            <div className="mt-2.5 rounded-xl border border-[#14B8A6]/35 bg-[#140E24]/90 p-3.5 text-xs">
+              <p className="font-bold text-[#FFFBF2]">Official Trip Coordinator &amp; 24×7 Support</p>
+              <div className="mt-2 flex flex-wrap items-center gap-2.5">
+                <a
+                  href="tel:+917903079042"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#14B8A6]/40 bg-[#14B8A6]/15 px-3 py-1 font-semibold text-[#14B8A6] hover:bg-[#14B8A6]/25"
+                >
+                  <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>+91 7903079042</span>
+                </a>
+                <a
+                  href="https://wa.me/917903079042?text=Hi%20Safar%20Unscripted!%20I%20want%20to%20enquire%20about%20a%20trip."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#10B981] to-[#14B8A6] px-3 py-1 font-bold text-[#140E24] hover:brightness-110"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>WhatsApp Support</span>
+                </a>
+                <a
+                  href="mailto:sidharth.kumar.28n@jaipuria.ac.in"
+                  className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#D8D0E8] hover:text-[#FACC15]"
+                >
+                  <Mail className="h-3.5 w-3.5 text-[#F59E0B]" aria-hidden="true" />
+                  <span className="break-all">sidharth.kumar.28n@jaipuria.ac.in</span>
+                </a>
+              </div>
             </div>
           </div>
 

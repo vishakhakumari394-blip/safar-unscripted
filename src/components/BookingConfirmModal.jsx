@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, GraduationCap, ShieldCheck, Sparkles, X } from 'lucide-react';
+import {
+  CheckCircle2,
+  GraduationCap,
+  Mail,
+  MessageCircle,
+  Phone,
+  ShieldCheck,
+  Sparkles,
+  X,
+} from 'lucide-react';
 
 export default function BookingConfirmModal({
   isOpen,
@@ -265,6 +274,36 @@ export default function BookingConfirmModal({
               </button>
             </form>
           )}
+
+          {/* Need Help / Direct Student Desk */}
+          <div className="mt-5 rounded-2xl border border-[#FFFBF2]/15 bg-[#140E24]/80 p-3.5 text-xs">
+            <p className="font-bold text-[#FFFBF2]">Need help? Call or WhatsApp us</p>
+            <div className="mt-2 flex flex-wrap items-center gap-2.5">
+              <a
+                href="tel:+917903079042"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#14B8A6]/40 bg-[#14B8A6]/15 px-3 py-1.5 font-semibold text-[#14B8A6] transition-colors hover:bg-[#14B8A6]/25"
+              >
+                <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>+91 7903079042</span>
+              </a>
+              <a
+                href="https://wa.me/917903079042?text=Hi%20Safar%20Unscripted!%20I%20want%20to%20enquire%20about%20a%20trip."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#10B981] to-[#14B8A6] px-3 py-1.5 font-bold text-[#140E24] transition-all hover:brightness-110"
+              >
+                <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>WhatsApp</span>
+              </a>
+              <a
+                href="mailto:sidharth.kumar.28n@jaipuria.ac.in"
+                className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#D8D0E8] hover:text-[#FACC15]"
+              >
+                <Mail className="h-3.5 w-3.5 text-[#F59E0B]" aria-hidden="true" />
+                <span className="break-all">sidharth.kumar.28n@jaipuria.ac.in</span>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </dialog>
