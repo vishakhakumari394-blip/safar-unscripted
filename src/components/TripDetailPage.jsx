@@ -8,7 +8,6 @@ import {
   Check,
   Compass,
   Expand,
-  Quote,
   ShieldCheck,
   Sparkles,
   Star,
@@ -22,12 +21,9 @@ import {
 } from '../data/tripsData';
 import { getDestinationTheme } from '../data/destinationThemes';
 import { getTripHeritageTheme } from '../data/heritageTheme';
-import BookingConfirmModal from './BookingConfirmModal';
 import EditorialStampBadge from './EditorialStampBadge';
 import GalleryLightboxModal from './GalleryLightboxModal';
-import HeritageCharacterStage from './HeritageCharacterStage';
 import ItineraryFlipCarousel from './ItineraryFlipCarousel';
-import LogisticsGlassModal from './LogisticsGlassModal';
 import PreTripReadinessModule from './PreTripReadinessModule';
 import RouteProgressionVisualizer from './RouteProgressionVisualizer';
 import SafeImage from './SafeImage';
@@ -45,7 +41,6 @@ const JUMP_TABS = [
   { id: 'sec-transparency', label: 'Transparency' },
   { id: 'sec-gear-packing', label: 'Gear Vault' },
   { id: 'sec-readiness', label: 'Meetup' },
-  { id: 'sec-reviews', label: 'Reviews' },
 ];
 
 function formatMoney(inrAmount, currency) {
@@ -168,13 +163,13 @@ function DestinationHeritageBackdrop({ destTheme, heroImage, tripTitle }) {
 export default function TripDetailPage({
   trip,
   initialTravellers = 1,
-  studentUser,
   onBackHome,
   onSelectTrip,
+  onOpenEnquiry,
+  onOpenCommunity,
 }) {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
-  const [isLogisticsOpen, setIsLogisticsOpen] = useState(false);
   const [isGearDrawerOpen, setIsGearDrawerOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('sec-overview');
   const [currency, setCurrency] = useState('INR');
@@ -185,7 +180,6 @@ export default function TripDetailPage({
   const [addGearRental, setAddGearRental] = useState(false);
   const [selectedRentalIds, setSelectedRentalIds] = useState(() => new Set());
   const [checkedGear, setCheckedGear] = useState(() => new Set());
-  const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
 
   const heroRef = useRef(null);
   const { scrollYProgress: heroScrollProgress } = useScroll({
@@ -222,7 +216,6 @@ export default function TripDetailPage({
   useEffect(() => {
     setActiveImageIndex(0);
     setIsLightboxOpen(false);
-    setIsLogisticsOpen(false);
     setIsGearDrawerOpen(false);
     setActiveTab('sec-overview');
     setWomenOnlyFilter(false);
@@ -592,11 +585,10 @@ export default function TripDetailPage({
               </div>
             </section>
 
-            {/* 2. FOUR ANIMATED SVG VISUAL GAUGES */}
+            {/* 2. FOUR ANIMATED SVG VISUAL GAUGES + 4-TAB ESSENTIALS BAR */}
             <VisualGaugesStrip
               trip={trip}
               trustData={trustData}
-              onOpenLogistics={() => setIsLogisticsOpen(true)}
             />
 
             {/* 3. ROUTE ELEVATION RIDGE & 3D FLIP-CARDS ITINERARY CAROUSEL */}
@@ -667,50 +659,12 @@ export default function TripDetailPage({
               </div>
             </section>
 
-            {/* 6. PRE-TRIP CAMPUS MEETUP & READINESS CHECK */}
+            {/* 6. PRIVACY-FIRST COMMUNITY HUB & READINESS CHECK */}
             <PreTripReadinessModule
               trip={trip}
               trustData={trustData}
-              studentUser={studentUser}
+              onOpenCommunity={onOpenCommunity}
             />
-
-            {/* 7. VERIFIED STUDENT STORIES */}
-            <section
-              id="sec-reviews"
-              className="scroll-mt-36 rounded-3xl border border-white/20 bg-black/25 p-6 text-[#FFFBF2] shadow-xl backdrop-blur-md sm:p-8"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <SectionTitle lead="Student" accent="Stories" />
-                <span className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/25 px-3.5 py-1.5 text-xs font-bold text-[#FACC15] backdrop-blur-md">
-                  <Star className="h-3.5 w-3.5 fill-[#FACC15] text-[#FACC15]" aria-hidden="true" />
-                  {trip.rating} Verified
-                </span>
-              </div>
-
-              <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-                {trip.reviews.map((rev, idx) => (
-                  <motion.blockquote
-                    key={rev.student}
-                    initial={{ opacity: 0, y: 18 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.35, delay: idx * 0.08 }}
-                    className="flex flex-col justify-between rounded-2xl border border-white/20 bg-black/25 p-5 shadow-xl backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-white/40"
-                  >
-                    <div>
-                      <Quote className="h-5 w-5 text-[#FACC15]" aria-hidden="true" />
-                      <p className="mt-2.5 text-sm leading-relaxed text-[#FFFBF2]/90">“{rev.quote}”</p>
-                    </div>
-                    <footer className="mt-4 border-t border-white/20 pt-3 text-xs">
-                      <p className="font-bold text-[#FFFBF2]">{rev.student}</p>
-                      <p className="text-[#FFFBF2]/75">
-                        {rev.college} • {rev.batch}
-                      </p>
-                    </footer>
-                  </motion.blockquote>
-                ))}
-              </div>
-            </section>
           </div>
 
           {/* RIGHT COLUMN (32%) — Airy Translucent Glass Sticky Booking Calculator */}
@@ -782,7 +736,7 @@ export default function TripDetailPage({
               <div className="mt-5 flex items-center justify-between rounded-2xl border border-white/20 bg-black/25 px-4 py-3 backdrop-blur-md">
                 <div>
                   <p className="text-xs font-bold text-[#FFFBF2]">Women-Only Batch</p>
-                  <p className="text-[11px] text-[#FFFBF2]/75">Female lead &amp; cohort</p>
+                  <p className="text-[11px] text-[#FFFBF2]/75">Female lead &amp; group</p>
                 </div>
                 <button
                   type="button"
@@ -850,7 +804,7 @@ export default function TripDetailPage({
                 </span>
                 <div className="mt-1.5 flex items-center justify-between rounded-xl border border-white/20 bg-black/25 px-4 py-2 backdrop-blur-md">
                   <span className="text-sm font-bold text-[#FFFBF2]">
-                    {travellers} {travellers === 1 ? 'Student' : 'Students'}
+                    {travellers} {travellers === 1 ? 'Traveler' : 'Travelers'}
                   </span>
                   <div className="flex items-center gap-2">
                     <button
@@ -958,21 +912,21 @@ export default function TripDetailPage({
                 )}
               </div>
 
-              {/* Reserve Spot CTA */}
+              {/* Enquire CTA */}
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.96 }}
                 whileHover={{ scale: 1.01 }}
-                onClick={() => setIsBookingModalOpen(true)}
+                onClick={() => onOpenEnquiry(trip.id)}
                 className={`mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r px-6 py-3.5 text-sm font-bold shadow-lg transition-all hover:brightness-110 ${heritageTheme.ctaGradient} ${heritageTheme.ctaText}`}
               >
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
-                <span>Reserve My Spot</span>
+                <span>Enquire Now</span>
               </motion.button>
 
               <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[11px] font-medium text-[#FFFBF2]/80">
                 <ShieldCheck className="h-3.5 w-3.5" style={{ color: heritageTheme.primary }} aria-hidden="true" />
-                <span>48-hr free seat hold</span>
+                <span>Quick WhatsApp enquiry • Instant reply</span>
               </p>
               </div>
             </div>
@@ -990,7 +944,7 @@ export default function TripDetailPage({
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-3">
           <div>
             <p className="text-[11px] font-semibold text-[#D8D0E8]">
-              Total ({travellers} {travellers === 1 ? 'Student' : 'Students'} • GST incl.)
+              Total ({travellers} {travellers === 1 ? 'Traveler' : 'Travelers'} • GST incl.)
             </p>
             <div className="flex items-baseline gap-2">
               <span className="font-display text-xl font-extrabold text-[#FFFBF2]">
@@ -1013,10 +967,10 @@ export default function TripDetailPage({
           <motion.button
             type="button"
             whileTap={{ scale: 0.96 }}
-            onClick={() => setIsBookingModalOpen(true)}
+            onClick={() => onOpenEnquiry(trip.id)}
             className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-gradient-to-r px-5 py-3 text-sm font-bold shadow-md transition-all hover:brightness-110 ${heritageTheme.ctaGradient} ${heritageTheme.ctaText}`}
           >
-            <span>Book Now</span>
+            <span>Enquire Now</span>
           </motion.button>
         </div>
       </div>
@@ -1118,32 +1072,6 @@ export default function TripDetailPage({
           </div>
         </div>
       </SlideOverDrawer>
-
-      {/* Animated Pixar/3D-Clay Heritage Character Stage */}
-      <HeritageCharacterStage tripId={trip.id} />
-
-      {/* Frosted Glass All 12 Logistics Modal */}
-      <LogisticsGlassModal
-        isOpen={isLogisticsOpen}
-        onClose={() => setIsLogisticsOpen(false)}
-        trip={trip}
-      />
-
-      {/* Booking Confirmation Modal */}
-      <BookingConfirmModal
-        isOpen={isBookingModalOpen}
-        onClose={() => setIsBookingModalOpen(false)}
-        studentUser={studentUser}
-        bookingSummary={{
-          tripTitle: trip.title,
-          batchDates: selectedBatch.dates,
-          womenOnly: selectedBatch.womenOnly,
-          travellers,
-          scopeTypeBadge: trip.scopeTypeBadge,
-          addonsList,
-          formattedTotal: formatMoney(grandTotal, currency),
-        }}
-      />
 
       {/* Photo Gallery Lightbox Modal */}
       <GalleryLightboxModal

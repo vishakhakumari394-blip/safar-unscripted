@@ -4,7 +4,6 @@ import { TRIPS } from '../data/tripsData';
 export default function Footer({
   onSelectTrip,
   onNavigateSection,
-  onOpenReviewsPage,
 }) {
   return (
     <footer className="relative bg-[#140E24] text-[#D8D0E8]">
@@ -47,11 +46,11 @@ export default function Footer({
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           {/* Brand Column */}
           <div className="md:col-span-4">
-            <div className="flex items-center gap-3.5">
+            <div className="flex items-center gap-4">
               <img
                 src="/logo.png"
                 alt="Safar Unscripted"
-                className="h-16 w-16 shrink-0 rounded-full border border-white/20 object-cover"
+                className="h-24 w-24 shrink-0 rounded-full border border-white/20 object-cover sm:h-28 sm:w-28"
               />
               <div>
                 <p className="font-display text-lg font-extrabold text-[#FFFBF2]">
@@ -63,11 +62,11 @@ export default function Footer({
               </div>
             </div>
             <p className="mt-3 text-sm text-[#D8D0E8]">
-              9 student journeys with verified stays and peer cohorts.
+              9 curated journeys with verified stays for solo travelers, friends, families &amp; explorers.
             </p>
             <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#F59E0B]/35 bg-[#1F1736] px-3.5 py-1.5 text-xs font-semibold text-[#F59E0B]">
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              <span>9 Verified Student Escapes</span>
+              <span>9 Verified Escapes</span>
             </div>
           </div>
 
@@ -99,17 +98,10 @@ export default function Footer({
               </button>
               <button
                 type="button"
-                onClick={onOpenReviewsPage}
-                className="cursor-pointer font-semibold text-[#D8D0E8] transition-colors hover:text-[#FACC15]"
-              >
-                Student Reviews
-              </button>
-              <button
-                type="button"
                 onClick={() => onNavigateSection('campus-groups')}
                 className="cursor-pointer font-semibold text-[#D8D0E8] transition-colors hover:text-[#FACC15]"
               >
-                Campus Groups
+                Traveler Groups
               </button>
             </div>
           </div>
@@ -154,7 +146,7 @@ export default function Footer({
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#FFFBF2]/15 pt-6 text-xs text-[#D8D0E8] sm:flex-row">
-          <p>© {new Date().getFullYear()} Safar Unscripted. Campus-first travel collective.</p>
+          <p>© {new Date().getFullYear()} Safar Unscripted. Travel collective open to all explorers.</p>
           <p>Zero hidden costs • Strict 9-destination catalog</p>
         </div>
       </div>

@@ -1,32 +1,27 @@
 import {
   Activity,
   BadgeCheck,
-  GraduationCap,
   HeartHandshake,
   Home,
   Receipt,
+  UserPlus,
   Users,
 } from 'lucide-react';
 import { CAMPUS_COMMUNITIES } from '../data/tripsData';
 import EditorialMotionBackdrop from './EditorialMotionBackdrop';
 import PlanTripWizard from './PlanTripWizard';
 import SectionTitle from './SectionTitle';
-import StudentReviewsView from './StudentReviewsView';
 
 export default function TrustAndCommunitySections({
   onSelectTrip,
-  onOpenAuthModal,
-  stories,
-  onAddStory,
-  studentUser,
-  onOpenReviewsPage,
+  onOpenCommunity,
 }) {
   return (
     <>
       {/* 4-Step Custom Recommender Wizard (#plan-your-trip) */}
       <PlanTripWizard onSelectTrip={onSelectTrip} />
 
-      {/* Campus Groups & Verified Student Stories */}
+      {/* Traveler Groups */}
       <section
         id="campus-groups"
         className="bg-editorial-forest relative overflow-hidden border-t border-[#FFFBF2]/15 py-16 sm:py-22"
@@ -36,19 +31,19 @@ export default function TrustAndCommunitySections({
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <SectionTitle
-              eyebrow="Campus Groups"
-              lead="Verified Peer"
-              accent="Cohorts"
-              subtitle="Travel with college squads across our 9 journeys."
+              eyebrow="Traveler Squads"
+              lead="Verified Travel"
+              accent="Groups"
+              subtitle="Open to solo travelers, friends, families & explorers across our 9 journeys."
               className="text-3xl sm:text-4xl"
             />
             <button
               type="button"
-              onClick={onOpenAuthModal}
+              onClick={() => onOpenCommunity('sar-pass-trek')}
               className="inline-flex cursor-pointer items-center gap-2 self-start rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#E11D74] px-5 py-2.5 text-sm font-bold text-[#FFFBF2] shadow-md shadow-[#E11D74]/30 transition-colors hover:from-[#E11D74] hover:to-[#FACC15] hover:text-[#140E24] sm:self-auto"
             >
-              <GraduationCap className="h-4 w-4" aria-hidden="true" />
-              <span>Join Cohort</span>
+              <UserPlus className="h-4 w-4" aria-hidden="true" />
+              <span>Join Community Hub</span>
             </button>
           </div>
 
@@ -72,28 +67,28 @@ export default function TrustAndCommunitySections({
                   <p className="mt-1.5 line-clamp-2 text-xs text-[#D8D0E8]">{group.note}</p>
                 </div>
 
-                <div className="mt-5 border-t border-[#FFFBF2]/15 pt-3 text-xs">
+                <div className="mt-5 flex items-center justify-between gap-2 border-t border-[#FFFBF2]/15 pt-3 text-xs">
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => onSelectTrip(group.tripId)}
+                      className="cursor-pointer text-left font-bold text-[#F59E0B] hover:text-[#FACC15]"
+                    >
+                      {group.nextBatch} →
+                    </button>
+                    <p className="mt-0.5 text-[#D8D0E8]">Lead: {group.captain}</p>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => onSelectTrip(group.tripId)}
-                    className="cursor-pointer text-left font-bold text-[#F59E0B] hover:text-[#FACC15]"
+                    onClick={() => onOpenCommunity(group.tripId)}
+                    className="shrink-0 cursor-pointer rounded-lg border border-[#14B8A6]/45 bg-[#14B8A6]/15 px-2.5 py-1 text-[11px] font-bold text-[#14B8A6] transition hover:bg-[#14B8A6] hover:text-[#140E24]"
                   >
-                    {group.nextBatch} →
+                    Lounge
                   </button>
-                  <p className="mt-0.5 text-[#D8D0E8]">Lead: {group.captain}</p>
                 </div>
               </div>
             ))}
           </div>
-
-          {/* Filterable Student Reviews & Stories */}
-          <StudentReviewsView
-            stories={stories}
-            onAddStory={onAddStory}
-            onSelectTrip={onSelectTrip}
-            studentUser={studentUser}
-            onOpenStandalone={onOpenReviewsPage}
-          />
         </div>
       </section>
 
@@ -124,7 +119,7 @@ export default function TrustAndCommunitySections({
                 Zero Hidden Fees
               </h3>
               <p className="mt-1.5 text-xs text-[#D8D0E8]">
-                Every rupee itemized upfront before checkout.
+                Every rupee itemized upfront before booking.
               </p>
             </div>
 
@@ -157,10 +152,10 @@ export default function TrustAndCommunitySections({
                 <HeartHandshake className="h-5 w-5" aria-hidden="true" />
               </div>
               <h3 className="font-display mt-4 text-lg font-bold text-[#FFFBF2]">
-                100% Peer Cohorts
+                Solo, Friends &amp; Family
               </h3>
               <p className="mt-1.5 text-xs text-[#D8D0E8]">
-                Travel exclusively with verified college students.
+                Welcoming solo travelers, friends, families &amp; explorers of all ages.
               </p>
             </div>
           </div>
@@ -168,7 +163,7 @@ export default function TrustAndCommunitySections({
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3 text-xs text-[#D8D0E8]">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFFBF2]/15 bg-[#1F1736]/75 px-4 py-1.5 font-semibold text-[#FFFBF2]">
               <Users className="h-3.5 w-3.5 text-[#F59E0B]" aria-hidden="true" />
-              9 Curated Student Destinations
+              9 Curated Destinations • Open to All
             </span>
           </div>
         </div>

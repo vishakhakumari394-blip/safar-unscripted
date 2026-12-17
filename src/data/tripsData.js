@@ -13,21 +13,21 @@ export const HERO_SLIDES = [
   },
   {
     id: 'spiti',
-    label: 'Spiti • High-Altitude Cold Desert Mountain Roads',
+    label: 'Spiti • Key Monastery & Cold Desert Mountains',
     image:
-      'https://images.unsplash.com/photo-1589308078059-be1415eab4c3?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1579531403068-8d6fd2b3f45d?auto=format&fit=crop&w=2000&q=85',
   },
   {
     id: 'chandrataal-lake',
     label: 'Chandrataal Lake • Turquoise Glacial Mirror at 14,100 ft',
     image:
-      'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1584160813714-746df50bf24b?auto=format&fit=crop&w=2000&q=85',
   },
   {
     id: 'rajasthan',
-    label: 'Rajasthan • Golden Desert Forts & Thar Dunes',
+    label: 'Rajasthan • Hawa Mahal, Royal Forts & Thar Dunes',
     image:
-      'https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1524229321985-1e1989075d9b?auto=format&fit=crop&w=2000&q=85',
   },
 ];
 
@@ -59,17 +59,17 @@ export const TRIPS = [
     basePrice: 13499,
     originalPrice: 15500,
     heroImage:
-      'https://images.unsplash.com/photo-1589308078059-be1415eab4c3?auto=format&fit=crop&w=1400&q=85',
+      'https://images.unsplash.com/photo-1579531403068-8d6fd2b3f45d?auto=format&fit=crop&w=1400&q=85',
     gallery: [
-      'https://images.unsplash.com/photo-1589308078059-be1415eab4c3?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1579531403068-8d6fd2b3f45d?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1653844573020-71f77a0ccb8c?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1579066365150-fc942c3f660a?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1652131812743-07bc5dde8b91?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=1200&q=80',
     ],
     rating: 4.9,
     reviewCount: 284,
-    campusSummary: 'Favoured by Delhi University, IIT Delhi & BITS Pilani overland squads',
+    campusSummary: 'Ideal for solo explorers, roadtrip lovers, and friend squads seeking cold-desert magic',
     overviewText:
       'Designed specifically around safe Kinnaur-to-Kaza altitude acclimatization, our 7-day Spiti circuit links ancient Buddhist monasteries, high-altitude fossil villages, and verified family homestays—without the rushed overnight drives that trigger altitude sickness.',
     highlights: [
@@ -120,7 +120,7 @@ export const TRIPS = [
       verifiedStay: 'Audited Kaza Hostels & Traditional Langza Homestays',
       leaderRatio: '1 Expedition Lead + Local Mountain Driver per Tempo Traveller',
       costBreakdown: [
-        { item: '6 Nights Audited Homestays & Kaza Student Hostel', amount: 4400 },
+        { item: '6 Nights Audited Homestays & Kaza Guesthouse', amount: 4400 },
         { item: 'Mountain Tempo Traveller, Fuel & Driver Allowances', amount: 4850 },
         { item: 'Breakfasts, Homestay Dinners & Acclimatization Soups', amount: 2650 },
         { item: 'Inner-Line / Environmental Permits & Oximeter Kit', amount: 1599 },
@@ -138,12 +138,12 @@ export const TRIPS = [
     },
     groupDiscounts: [
       { minSize: 2, label: '2–4 Friends Squad', discountPerPerson: 500 },
-      { minSize: 5, label: '5+ Campus Group', discountPerPerson: 950 },
+      { minSize: 5, label: '5+ Friends & Family Group', discountPerPerson: 950 },
     ],
     batches: [
-      { id: 'spiti-may', dates: '18 May – 24 May', totalSpots: 12, spotsLeft: 5, womenOnly: false, campusTag: 'DU & DTU Peer Cohort', status: 'Filling Fast' },
-      { id: 'spiti-may-w', dates: '26 May – 01 Jun', totalSpots: 12, spotsLeft: 4, womenOnly: true, campusTag: 'Women-Only Campus Squad', status: 'Women-Only' },
-      { id: 'spiti-jun', dates: '10 Jun – 16 Jun', totalSpots: 12, spotsLeft: 7, womenOnly: false, campusTag: 'BITS & Manipal Squad', status: 'Open' },
+      { id: 'spiti-may', dates: '18 May – 24 May', totalSpots: 12, spotsLeft: 5, womenOnly: false, campusTag: 'Open Summer Overland Batch', status: 'Filling Fast' },
+      { id: 'spiti-may-w', dates: '26 May – 01 Jun', totalSpots: 12, spotsLeft: 4, womenOnly: true, campusTag: 'Women-Only Adventure Squad', status: 'Women-Only' },
+      { id: 'spiti-jun', dates: '10 Jun – 16 Jun', totalSpots: 12, spotsLeft: 7, womenOnly: false, campusTag: 'June Himalayan Explorer Batch', status: 'Open' },
       { id: 'spiti-sep-w', dates: '14 Sep – 20 Sep', totalSpots: 12, spotsLeft: 6, womenOnly: true, campusTag: 'Women-Only Autumn Batch', status: 'Women-Only' },
     ],
     itinerary: [
@@ -177,7 +177,7 @@ export const TRIPS = [
         altitudeOrStop: '12,770 ft',
         distanceKm: '95 km drive',
         estimatedTimeHrs: '5 hrs',
-        stay: 'Kaza Verified Student Hostel',
+        stay: 'Kaza Verified Guesthouse',
         meals: ['Breakfast', 'Dinner'],
         highlights: ['Dhankar cliff monastery', 'Mud Village Pin Valley', 'Kaza market'],
         restPacingNote: 'Evening pulse-oximeter SpO2 check + hot garlic soup served at Kaza.',
@@ -189,7 +189,7 @@ export const TRIPS = [
         altitudeOrStop: '13,650 ft',
         distanceKm: '55 km loop',
         estimatedTimeHrs: '4–5 hrs',
-        stay: 'Kaza Verified Student Hostel',
+        stay: 'Kaza Verified Guesthouse',
         meals: ['Breakfast', 'Dinner'],
         highlights: ['Key Monastery terrace', 'Chicham Suspension Bridge', 'Kibber wildlife ridge'],
         restPacingNote: 'Two nights at Kaza keep sleeping altitude stable before visiting Komic.',
@@ -236,11 +236,7 @@ export const TRIPS = [
       'Warm fleece, windproof jacket & thermal base layers',
       'UV-400 sunglasses, SPF 50 sunscreen & lip balm',
       'Reusable 1L water bottle & personal power bank',
-      'Valid College ID + Government Photo ID',
-    ],
-    reviews: [
-      { student: 'Raghav Malhotra', college: 'SRCC, Delhi University', batch: 'May Peer Batch', quote: 'Gradual Kinnaur acclimatization meant zero headaches in Kaza. Homestay families in Langza made us feel at home.' },
-      { student: 'Neha Deshmukh', college: 'COEP Pune', batch: 'Women-Only Batch', quote: 'Every cost was transparent upfront and our female expedition lead checked SpO2 every evening.' },
+      'Original Government Photo ID (Aadhaar / Voter ID / DL)',
     ],
   },
   {
@@ -261,19 +257,19 @@ export const TRIPS = [
     basePrice: 6499,
     originalPrice: 7499,
     heroImage:
-      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1400&q=85',
+      'https://images.unsplash.com/photo-1695901048826-842a3757856c?auto=format&fit=crop&w=1400&q=85',
     gallery: [
-      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1695901048826-842a3757856c?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1519904981063-b0cf448d479e?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80',
     ],
     rating: 4.9,
     reviewCount: 342,
-    campusSummary: 'Most booked starter Himalayan trek for IIT Delhi, DU & NIT batches',
+    campusSummary: 'Top beginner-friendly Himalayan snow pass trek for all adventure seekers',
     overviewText:
-      'Sar Pass is India’s quintessential college crossover trek: starting in pine-scented Grahan village, climbing through misty rhododendron forests to Min Thach and Nagaru ridge, and crossing the 13,800 ft snow saddle before sliding down to Biskeri meadows.',
+      'Sar Pass is India’s quintessential crossover Himalayan trek: starting in pine-scented Grahan village, climbing through misty rhododendron forests to Min Thach and Nagaru ridge, and crossing the 13,800 ft snow saddle before sliding down to Biskeri meadows.',
     highlights: [
       'Summit the 13,800 ft snow-laden Sar Pass ridge overlooking Tosh & Parvati peaks',
       'Stay in Grahan, an eco-conscious Himalayan village tucked inside deodar groves',
@@ -310,7 +306,7 @@ export const TRIPS = [
       transport: {
         label: 'Delhi ↔ Kasol Overnight Volvo + Barshaini Transfer',
         price: 1850,
-        detail: 'Round-trip semi-sleeper student bus from Kashmiri Gate ISBT',
+        detail: 'Round-trip semi-sleeper Volvo coach from Kashmiri Gate ISBT',
       },
       gearRental: {
         label: 'Trekking Shoes + Padded Jacket + Trekking Pole Combo',
@@ -320,7 +316,7 @@ export const TRIPS = [
     },
     transparencyCard: {
       verifiedStay: 'Verified Grahan Wooden Homestay & 3-Season Alpine Dome Tents',
-      leaderRatio: '1 NIM-Certified Trek Leader per 8 Students + Local Mountain Guides',
+      leaderRatio: '1 NIM-Certified Trek Leader per 8 Travelers + Local Mountain Guides',
       costBreakdown: [
         { item: 'Verified Grahan Homestay & Alpine Tents (3 Nights)', amount: 1899 },
         { item: 'All Nutritious Trail Meals, Evening Soups & Energy Snacks', amount: 1650 },
@@ -340,12 +336,12 @@ export const TRIPS = [
     },
     groupDiscounts: [
       { minSize: 2, label: '2–4 Friends Squad', discountPerPerson: 300 },
-      { minSize: 5, label: '5+ Campus Group', discountPerPerson: 600 },
+      { minSize: 5, label: '5+ Friends & Family Group', discountPerPerson: 600 },
     ],
     batches: [
-      { id: 'sp-may-1', dates: '14 May – 17 May', totalSpots: 12, spotsLeft: 5, womenOnly: false, campusTag: 'DU North Campus & DTU', status: 'Filling Fast' },
-      { id: 'sp-may-w', dates: '19 May – 22 May', totalSpots: 12, spotsLeft: 4, womenOnly: true, campusTag: 'Women-Only Peer Batch', status: 'Women-Only' },
-      { id: 'sp-may-2', dates: '24 May – 27 May', totalSpots: 12, spotsLeft: 7, womenOnly: false, campusTag: 'IIT Delhi & IIIT-D Squad', status: 'Open' },
+      { id: 'sp-may-1', dates: '14 May – 17 May', totalSpots: 12, spotsLeft: 5, womenOnly: false, campusTag: 'Open Spring Trail Batch', status: 'Filling Fast' },
+      { id: 'sp-may-w', dates: '19 May – 22 May', totalSpots: 12, spotsLeft: 4, womenOnly: true, campusTag: 'Women-Only Trail Batch', status: 'Women-Only' },
+      { id: 'sp-may-2', dates: '24 May – 27 May', totalSpots: 12, spotsLeft: 7, womenOnly: false, campusTag: 'Summer Adventure Batch', status: 'Open' },
       { id: 'sp-oct-w', dates: '10 Oct – 13 Oct', totalSpots: 12, spotsLeft: 8, womenOnly: true, campusTag: 'Women-Only Autumn Batch', status: 'Women-Only' },
     ],
     itinerary: [
@@ -402,11 +398,7 @@ export const TRIPS = [
       'High-ankle trekking boots with deep lugs',
       '3-layer warmth (thermal + fleece + padded jacket)',
       'UV sunglasses, poncho & 2 pairs woollen socks',
-      '2× 1L water bottles & valid College ID',
-    ],
-    reviews: [
-      { student: 'Tanvi Kulkarni', college: 'NIT Surathkal', batch: 'May Student Batch', quote: 'Every rupee was listed upfront—microspikes, gaiters, and Grahan homestay included. Zero surprise rentals at Kasol.' },
-      { student: 'Isha Nair', college: 'Miranda House, DU', batch: 'Women-Only Batch', quote: 'The snow slide down from 13,800 ft was unforgettable, and our female trek lead made first-timers feel completely safe.' },
+      '2× 1L water bottles & valid Govt Photo ID',
     ],
   },
   {
@@ -427,16 +419,17 @@ export const TRIPS = [
     basePrice: 12999,
     originalPrice: 14999,
     heroImage:
-      'https://images.unsplash.com/photo-1622308644420-b20142dc993c?auto=format&fit=crop&w=1400&q=85',
+      'https://images.unsplash.com/photo-1710344473352-01e7934f7b45?auto=format&fit=crop&w=1400&q=85',
     gallery: [
+      'https://images.unsplash.com/photo-1710344473352-01e7934f7b45?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1622308644420-b20142dc993c?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1584160813714-746df50bf24b?auto=format&fit=crop&w=1200&q=80',
     ],
     rating: 4.88,
     reviewCount: 215,
-    campusSummary: 'Top Eastern Himalayan escape for IIT Kharagpur, Jadavpur & KIIT students',
+    campusSummary: 'Scenic Eastern Himalayan escape open to solo travelers, couples & families',
     overviewText:
       'Experience the lush monasteries, glacial Tsomgo Lake, and snow-dusted Yumthang Valley of Sikkim without permit headaches. We handle Protected Area Permits (PAP), hill-certified SUVs, and verified Gangtok & Lachung stays end-to-end.',
     highlights: [
@@ -484,7 +477,7 @@ export const TRIPS = [
       },
     },
     transparencyCard: {
-      verifiedStay: 'Verified Gangtok Student Boutique Stays & Lachung Eco-Lodges',
+      verifiedStay: 'Verified Gangtok Boutique Stays & Lachung Eco-Lodges',
       leaderRatio: '1 Trip Captain + Permit Coordinator + Local Hill Drivers',
       costBreakdown: [
         { item: '5 Nights Audited Stays in Gangtok & Lachung', amount: 4250 },
@@ -505,13 +498,13 @@ export const TRIPS = [
     },
     groupDiscounts: [
       { minSize: 2, label: '2–4 Friends Squad', discountPerPerson: 450 },
-      { minSize: 5, label: '5+ Campus Group', discountPerPerson: 850 },
+      { minSize: 5, label: '5+ Friends & Family Group', discountPerPerson: 850 },
     ],
     batches: [
-      { id: 'sk-apr-1', dates: '12 Apr – 17 Apr', totalSpots: 12, spotsLeft: 6, womenOnly: false, campusTag: 'IIT KGP & Jadavpur Batch', status: 'Open' },
+      { id: 'sk-apr-1', dates: '12 Apr – 17 Apr', totalSpots: 12, spotsLeft: 6, womenOnly: false, campusTag: 'Spring Valley Explorer Batch', status: 'Open' },
       { id: 'sk-may-w', dates: '16 May – 21 May', totalSpots: 12, spotsLeft: 4, womenOnly: true, campusTag: 'Women-Only Sikkim Batch', status: 'Women-Only' },
-      { id: 'sk-may-1', dates: '22 May – 27 May', totalSpots: 12, spotsLeft: 5, womenOnly: false, campusTag: 'Pan-India Student Batch', status: 'Filling Fast' },
-      { id: 'sk-nov-1', dates: '08 Nov – 13 Nov', totalSpots: 12, spotsLeft: 9, womenOnly: false, campusTag: 'Autumn Clear-Sky Cohort', status: 'Open' },
+      { id: 'sk-may-1', dates: '22 May – 27 May', totalSpots: 12, spotsLeft: 5, womenOnly: false, campusTag: 'Pan-India Open Batch', status: 'Filling Fast' },
+      { id: 'sk-nov-1', dates: '08 Nov – 13 Nov', totalSpots: 12, spotsLeft: 9, womenOnly: false, campusTag: 'Autumn Clear-Sky Batch', status: 'Open' },
     ],
     itinerary: [
       {
@@ -588,14 +581,10 @@ export const TRIPS = [
       },
     ],
     packingChecklist: [
-      '2 passport photos & original College/Govt ID (for permits)',
+      '2 passport photos & original Voter ID / Passport / DL (for permits)',
       'Heavy jacket for Yumthang/Zero Point chill',
       'Motion-sickness tabs & rain shell',
       'Comfortable walking shoes',
-    ],
-    reviews: [
-      { student: 'Arjun Chatterjee', college: 'Jadavpur University', batch: 'April Peer Batch', quote: 'Permits for Tsomgo and Lachung were sorted before we even landed at NJP. Zero union hassles.' },
-      { student: 'Srishti Mohanty', college: 'KIIT Bhubaneswar', batch: 'Women-Only Batch', quote: 'Waking up in Lachung with snow peaks right outside our wooden lodge was pure magic.' },
     ],
   },
   {
@@ -616,24 +605,24 @@ export const TRIPS = [
     basePrice: 10999,
     originalPrice: 12999,
     heroImage:
-      'https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=1400&q=85',
+      'https://images.unsplash.com/photo-1524229321985-1e1989075d9b?auto=format&fit=crop&w=1400&q=85',
     gallery: [
-      'https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1524229321985-1e1989075d9b?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1695601758107-cffeeceace44?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1713682995521-22ec819b50ac?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1695956353120-54ce5e91632b?auto=format&fit=crop&w=1200&q=80',
     ],
     rating: 4.92,
     reviewCount: 310,
-    campusSummary: 'Winter break favourite for photography clubs & heritage societies',
+    campusSummary: 'Classic royal heritage & desert circuit loved by families, friends & photography enthusiasts',
     overviewText:
-      'Four iconic Rajasthani cities stitched into a seamless 6-day student circuit—walking royal stepwells in Jaipur, Blue City lanes in Jodhpur, sleeping under Thar Desert stars in Jaisalmer, and catching sunset over Udaipur’s Lake Pichola.',
+      'Four iconic Rajasthani cities stitched into a seamless 6-day circuit—walking royal stepwells in Jaipur, Blue City lanes in Jodhpur, sleeping under Thar Desert stars in Jaisalmer, and catching sunset over Udaipur’s Lake Pichola.',
     highlights: [
       'Sunset camel safari & stargazing folk night in Jaisalmer’s Sam Sand Dunes',
-      'Student-curated heritage walks through Amer Fort, Mehrangarh & Blue City alleys',
+      'Expert-guided heritage walks through Amer Fort, Mehrangarh & Blue City alleys',
       'Evening boat view over Lake Pichola & City Palace in Udaipur',
-      'Verified boutique haveli stays & student hostel dorms with female-safe wings',
+      'Verified boutique haveli stays & boutique guesthouses & cozy dorms with female-safe wings',
     ],
     quickFacts: {
       region: 'Rajasthan (4 Heritage Cities)',
@@ -663,19 +652,19 @@ export const TRIPS = [
       transport: {
         label: 'Delhi ↔ Jaipur / Udaipur Shatabdi & Sleeper Rail Sync',
         price: 1600,
-        detail: 'Coordinated student rail coach block bookings',
+        detail: 'Coordinated reserved rail coach block bookings',
       },
       gearRental: {
-        label: 'ASI Student Monument Pass + Lake Pichola Boat Ticket',
+        label: 'ASI Monument Pass + Lake Pichola Boat Ticket',
         price: 550,
         detail: 'Pre-booked monument entries & sunset boat slot',
       },
     },
     transparencyCard: {
-      verifiedStay: 'Audited Heritage Havelis, Student Hostels & Swiss Desert Tents',
+      verifiedStay: 'Audited Heritage Havelis, Heritage Guesthouses & Swiss Desert Tents',
       leaderRatio: '1 Heritage Storyteller + Local City Guides (1:10 Ratio)',
       costBreakdown: [
-        { item: '4 Nights Heritage Hostels + 1 Night Desert Swiss Tent', amount: 3950 },
+        { item: '4 Nights Heritage Haveli & Guesthouses + 1 Night Desert Swiss Tent', amount: 3950 },
         { item: 'AC Intercity Coach & Local Heritage Transfers', amount: 3650 },
         { item: 'Daily Breakfasts + Traditional Rajasthani Thali & Camp Dinner', amount: 2250 },
         { item: 'Camel Safari, Cultural Folk Evening & Guide Fees', amount: 1149 },
@@ -684,22 +673,22 @@ export const TRIPS = [
         '5 nights verified stays including Sam Dunes desert camp',
         '5 breakfasts + 2 heritage cultural dinners',
         'AC coach across all 4 cities + dune safari',
-        'Curated student monument pass tips (50% off with College ID)',
+        'Guided monument entry tips (student/senior discounts where applicable)',
       ],
       exclusions: [
         '5% GST & personal shopping / daytime cafe meals',
-        'Monument entry fees (half-price with College ID)',
+        'Personal monument camera & entry fees',
       ],
     },
     groupDiscounts: [
       { minSize: 2, label: '2–4 Friends Squad', discountPerPerson: 400 },
-      { minSize: 5, label: '5+ Campus Group', discountPerPerson: 800 },
+      { minSize: 5, label: '5+ Friends & Family Group', discountPerPerson: 800 },
     ],
     batches: [
-      { id: 'rj-dec-1', dates: '19 Dec – 24 Dec', totalSpots: 12, spotsLeft: 4, womenOnly: false, campusTag: 'SRCC & Ashoka Cohort', status: 'Filling Fast' },
+      { id: 'rj-dec-1', dates: '19 Dec – 24 Dec', totalSpots: 12, spotsLeft: 4, womenOnly: false, campusTag: 'Winter Royal Heritage Batch', status: 'Filling Fast' },
       { id: 'rj-dec-w', dates: '26 Dec – 31 Dec', totalSpots: 12, spotsLeft: 5, womenOnly: true, campusTag: 'Women-Only Winter Heritage', status: 'Women-Only' },
-      { id: 'rj-jan-1', dates: '05 Jan – 10 Jan', totalSpots: 12, spotsLeft: 8, womenOnly: false, campusTag: 'IIT Bombay & NID Squad', status: 'Open' },
-      { id: 'rj-feb-1', dates: '14 Feb – 19 Feb', totalSpots: 12, spotsLeft: 10, womenOnly: false, campusTag: 'All-Campus Heritage Batch', status: 'Open' },
+      { id: 'rj-jan-1', dates: '05 Jan – 10 Jan', totalSpots: 12, spotsLeft: 8, womenOnly: false, campusTag: 'New Year Heritage Batch', status: 'Open' },
+      { id: 'rj-feb-1', dates: '14 Feb – 19 Feb', totalSpots: 12, spotsLeft: 10, womenOnly: false, campusTag: 'February Heritage Explorer Batch', status: 'Open' },
     ],
     itinerary: [
       {
@@ -708,7 +697,7 @@ export const TRIPS = [
         altitudeOrStop: 'Jaipur',
         distanceKm: '28 km local',
         estimatedTimeHrs: '6 hrs exploring',
-        stay: 'Verified Jaipur Heritage Hostel',
+        stay: 'Verified Jaipur Heritage Haveli & Guesthouse',
         meals: ['Dinner'],
         highlights: ['Hawa Mahal', 'Jantar Mantar', 'Nahargarh sunset overlook'],
         restPacingNote: 'Afternoon 2-hour check-in rest before Nahargarh fort walk.',
@@ -756,7 +745,7 @@ export const TRIPS = [
         altitudeOrStop: 'Jaisalmer → Udaipur',
         distanceKm: '490 km coach',
         estimatedTimeHrs: '8 hrs',
-        stay: 'Udaipur Lakeside Hostel',
+        stay: 'Udaipur Lakeside Guesthouse',
         meals: ['Breakfast'],
         highlights: ['Scenic Aravalli entry', 'Ambrai Ghat sunset', 'Lake Pichola reflection'],
         restPacingNote: 'Early morning departure with comfortable stretch breaks.',
@@ -776,14 +765,10 @@ export const TRIPS = [
       },
     ],
     packingChecklist: [
-      'Original College ID (unlocks 50% off at ASI forts & palaces)',
+      'Valid Original Govt Photo ID (for hotel & fort entry)',
       'Breathable cottons + light fleece for chilly desert nights',
       'Sunglasses, wide-brim hat & comfy walking sneakers',
       'Camera & power bank',
-    ],
-    reviews: [
-      { student: 'Devansh Joshi', college: 'NID Ahmedabad', batch: 'December Heritage Batch', quote: 'Our College IDs saved us half on monument fees and the Jaisalmer desert camp was spotless and zero-pushy-upsell.' },
-      { student: 'Kavya Menon', college: 'SRCC, Delhi University', batch: 'Women-Only Batch', quote: 'Safe haveli stays right near the old cities and an incredible storyteller who brought every fort alive.' },
     ],
   },
   {
@@ -804,24 +789,24 @@ export const TRIPS = [
     basePrice: 5499,
     originalPrice: 6499,
     heroImage:
-      'https://images.unsplash.com/photo-1593181629936-11c609b8db9b?auto=format&fit=crop&w=1400&q=85',
+      'https://images.unsplash.com/photo-1695211401865-1ef1e31a1a8d?auto=format&fit=crop&w=1400&q=85',
     gallery: [
-      'https://images.unsplash.com/photo-1593181629936-11c609b8db9b?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1695211401865-1ef1e31a1a8d?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80',
     ],
     rating: 4.86,
     reviewCount: 412,
-    campusSummary: 'Quick 4-day long-weekend squad favourite for North Indian campuses',
+    campusSummary: 'Refreshing 4-day long-weekend mountain escape for friends, solo travelers & families',
     overviewText:
       'Skip chaotic tourist traps in Manali. Stay in our vetted Old Manali riverside chalets, hike orchard trails to Jogini Falls, drive through Atal Tunnel into dramatic Lahaul at Sissu Lake, and get transparent fixed-rate adventure access at Solang.',
     highlights: [
       'Guided morning hike to cascading Jogini Waterfall above Vashisht',
       'Cross Atal Tunnel into Lahaul’s scenic Sissu Lake & waterfall amphitheatre',
       'Bonfire & acoustic music evenings at our verified Old Manali riverside stay',
-      'Fixed-rate Solang adventure card so students never get overcharged',
+      'Fixed-rate Solang adventure card so travelers never get overcharged',
     ],
     quickFacts: {
       region: 'Kullu & Lahaul, Himachal Pradesh',
@@ -862,8 +847,8 @@ export const TRIPS = [
       },
     },
     transparencyCard: {
-      verifiedStay: 'Verified Old Manali Riverside Chalets & Student Dorms',
-      leaderRatio: '1 Campus Trip Host per 10 Students + Local Mountain Guide',
+      verifiedStay: 'Verified Old Manali Riverside Chalets & Boutique Stays',
+      leaderRatio: '1 Experienced Trip Host per 10 Travelers + Local Mountain Guide',
       costBreakdown: [
         { item: '3 Nights Old Manali Verified Chalet / Hostel', amount: 1999 },
         { item: '3 Breakfasts, 3 Dinners & Bonfire Acoustic Evening', amount: 1550 },
@@ -883,13 +868,13 @@ export const TRIPS = [
     },
     groupDiscounts: [
       { minSize: 2, label: '2–4 Friends Squad', discountPerPerson: 250 },
-      { minSize: 5, label: '5+ Campus Group', discountPerPerson: 500 },
+      { minSize: 5, label: '5+ Friends & Family Group', discountPerPerson: 500 },
     ],
     batches: [
-      { id: 'mn-may-1', dates: '21 May – 24 May', totalSpots: 12, spotsLeft: 5, womenOnly: false, campusTag: 'DU & Amity Weekend Squad', status: 'Filling Fast' },
+      { id: 'mn-may-1', dates: '21 May – 24 May', totalSpots: 12, spotsLeft: 5, womenOnly: false, campusTag: 'Weekend Escape Batch', status: 'Filling Fast' },
       { id: 'mn-may-w', dates: '28 May – 31 May', totalSpots: 12, spotsLeft: 6, womenOnly: true, campusTag: 'Women-Only Manali Escape', status: 'Women-Only' },
-      { id: 'mn-jun-1', dates: '04 Jun – 07 Jun', totalSpots: 12, spotsLeft: 8, womenOnly: false, campusTag: 'IIT Delhi & NSUT Batch', status: 'Open' },
-      { id: 'mn-dec-1', dates: '26 Dec – 29 Dec', totalSpots: 12, spotsLeft: 3, womenOnly: false, campusTag: 'New Year Snow Cohort', status: 'Filling Fast' },
+      { id: 'mn-jun-1', dates: '04 Jun – 07 Jun', totalSpots: 12, spotsLeft: 8, womenOnly: false, campusTag: 'Summer Mountain Batch', status: 'Open' },
+      { id: 'mn-dec-1', dates: '26 Dec – 29 Dec', totalSpots: 12, spotsLeft: 3, womenOnly: false, campusTag: 'New Year Snow Batch', status: 'Filling Fast' },
     ],
     itinerary: [
       {
@@ -945,11 +930,7 @@ export const TRIPS = [
       'Warm jacket & layering hoodie for Sissu winds',
       'Grippy sneakers for Jogini Falls trail',
       'Sunglasses, sunscreen & lip balm',
-      'College ID card',
-    ],
-    reviews: [
-      { student: 'Pranav Sethi', college: 'DTU Delhi', batch: 'May Long-Weekend Batch', quote: 'Old Manali chalet was super clean and the fixed-rate adventure card at Solang saved us from tourist scams.' },
-      { student: 'Aditi Saxena', college: 'Lady Shri Ram College', batch: 'Women-Only Batch', quote: 'Hiking up to Jogini Falls and sitting around the bonfire with 10 other college students was the highlight of my semester.' },
+      'Original Government Photo ID',
     ],
   },
   {
@@ -970,12 +951,12 @@ export const TRIPS = [
     basePrice: 7999,
     originalPrice: 9200,
     heroImage:
-      'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1400&q=85',
+      'https://images.unsplash.com/photo-1584160813714-746df50bf24b?auto=format&fit=crop&w=1400&q=85',
     gallery: [
+      'https://images.unsplash.com/photo-1584160813714-746df50bf24b?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1589308078059-be1415eab4c3?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1652131812743-07bc5dde8b91?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1439066615861-d1af74d74000?auto=format&fit=crop&w=1200&q=80',
     ],
     rating: 4.93,
@@ -1048,12 +1029,12 @@ export const TRIPS = [
     },
     groupDiscounts: [
       { minSize: 2, label: '2–4 Friends Squad', discountPerPerson: 350 },
-      { minSize: 5, label: '5+ Campus Group', discountPerPerson: 700 },
+      { minSize: 5, label: '5+ Friends & Family Group', discountPerPerson: 700 },
     ],
     batches: [
-      { id: 'ct-jun-1', dates: '15 Jun – 18 Jun', totalSpots: 12, spotsLeft: 4, womenOnly: false, campusTag: 'IIT Roorkee & PEC Squad', status: 'Filling Fast' },
+      { id: 'ct-jun-1', dates: '15 Jun – 18 Jun', totalSpots: 12, spotsLeft: 4, womenOnly: false, campusTag: 'June High-Altitude Batch', status: 'Filling Fast' },
       { id: 'ct-jun-w', dates: '22 Jun – 25 Jun', totalSpots: 12, spotsLeft: 5, womenOnly: true, campusTag: 'Women-Only Moon Lake Batch', status: 'Women-Only' },
-      { id: 'ct-jul-1', dates: '11 Jul – 14 Jul', totalSpots: 12, spotsLeft: 7, womenOnly: false, campusTag: 'BITS & DU Summer Cohort', status: 'Open' },
+      { id: 'ct-jul-1', dates: '11 Jul – 14 Jul', totalSpots: 12, spotsLeft: 7, womenOnly: false, campusTag: 'Mid-Summer Alpine Batch', status: 'Open' },
       { id: 'ct-sep-1', dates: '19 Sep – 22 Sep', totalSpots: 12, spotsLeft: 9, womenOnly: false, campusTag: 'Autumn Clear-Sky Batch', status: 'Open' },
     ],
     itinerary: [
@@ -1110,11 +1091,7 @@ export const TRIPS = [
       'Windproof heavy jacket (sub-zero night winds at 14,100 ft)',
       'Thermals, woollen cap & warm gloves',
       'Headlamp/torch & UV-400 sunglasses',
-      'Valid College ID & Govt ID',
-    ],
-    reviews: [
-      { student: 'Siddharth Bansal', college: 'PEC Chandigarh', batch: 'June Batch', quote: 'Staging Day 1 in Sissu made all the difference—everyone in our vehicle felt great at 14,100 ft.' },
-      { student: 'Pooja Rawat', college: 'Delhi University', batch: 'Women-Only Batch', quote: 'Sunrise at Chandrataal before the crowds arrived felt out of this world.' },
+      'Original Government Photo ID',
     ],
   },
   {
@@ -1135,12 +1112,12 @@ export const TRIPS = [
     basePrice: 18999,
     originalPrice: 21500,
     heroImage:
-      'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=1400&q=85',
+      'https://images.unsplash.com/photo-1612438214708-f428a707dd4e?auto=format&fit=crop&w=1400&q=85',
     gallery: [
-      'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1612438214708-f428a707dd4e?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1698574996391-73f103113f60?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1518002171953-a080ee817e1f?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=80',
     ],
     rating: 4.96,
@@ -1194,7 +1171,7 @@ export const TRIPS = [
     },
     transparencyCard: {
       verifiedStay: 'Verified Garhwal Ashram Lodges, Village Homestays & Trail Guesthouses',
-      leaderRatio: '1 Certified Mountain Pilgrimage Lead per 7 Students + Local Garhwali Guides',
+      leaderRatio: '1 Certified Mountain Pilgrimage Lead per 7 Travelers + Local Garhwali Guides',
       costBreakdown: [
         { item: '10 Nights Verified Hill Lodges & Village Homestays', amount: 6400 },
         { item: 'Dedicated Mountain Vehicle Across All 5 Valley Heads', amount: 5450 },
@@ -1214,12 +1191,12 @@ export const TRIPS = [
     },
     groupDiscounts: [
       { minSize: 2, label: '2–4 Friends Squad', discountPerPerson: 600 },
-      { minSize: 5, label: '5+ Campus Group', discountPerPerson: 1100 },
+      { minSize: 5, label: '5+ Friends & Family Group', discountPerPerson: 1100 },
     ],
     batches: [
-      { id: 'pk-may-1', dates: '15 May – 25 May', totalSpots: 12, spotsLeft: 5, womenOnly: false, campusTag: 'IIT BHU & DU Peer Cohort', status: 'Filling Fast' },
+      { id: 'pk-may-1', dates: '15 May – 25 May', totalSpots: 12, spotsLeft: 5, womenOnly: false, campusTag: 'Spring Sacred Trek Batch', status: 'Filling Fast' },
       { id: 'pk-jun-w', dates: '01 Jun – 11 Jun', totalSpots: 12, spotsLeft: 6, womenOnly: true, campusTag: 'Women-Only Pilgrimage Trek', status: 'Women-Only' },
-      { id: 'pk-jun-1', dates: '08 Jun – 18 Jun', totalSpots: 12, spotsLeft: 7, womenOnly: false, campusTag: 'All-India Student Batch', status: 'Open' },
+      { id: 'pk-jun-1', dates: '08 Jun – 18 Jun', totalSpots: 12, spotsLeft: 7, womenOnly: false, campusTag: 'Pan-India Pilgrim Batch', status: 'Open' },
       { id: 'pk-sep-1', dates: '12 Sep – 22 Sep', totalSpots: 12, spotsLeft: 9, womenOnly: false, campusTag: 'Post-Monsoon Darshan', status: 'Open' },
     ],
     itinerary: [
@@ -1290,10 +1267,6 @@ export const TRIPS = [
       'Government Photo ID + biometric registration pass',
       'Reusable thermos & personal blister kit',
     ],
-    reviews: [
-      { student: 'Utkarsh Tiwari', college: 'IIT BHU', batch: 'May Circuit Batch', quote: 'Panar Bugyal and Madmaheshwar were untouched and serene. Having biometric passes & lodges sorted made the 11-day circuit effortless.' },
-      { student: 'Shruti Pandey', college: 'BHU Varanasi', batch: 'Women-Only Batch', quote: 'Walking into Rudranath at dawn with our local Garhwali guide is a memory I will carry for life.' },
-    ],
   },
   {
     id: '12-jyotirlinga',
@@ -1313,17 +1286,17 @@ export const TRIPS = [
     basePrice: 24999,
     originalPrice: 28500,
     heroImage:
-      'https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=1400&q=85',
+      'https://images.unsplash.com/photo-1561359313-0639aad49ca6?auto=format&fit=crop&w=1400&q=85',
     gallery: [
-      'https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1561359313-0639aad49ca6?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1650342518618-fdeaae0ef4f0?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1761646826240-2fd9906fda28?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1699630923504-9a24dbaab37c?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1612438214708-f428a707dd4e?auto=format&fit=crop&w=1200&q=80',
     ],
     rating: 4.94,
     reviewCount: 228,
-    campusSummary: 'Zero-stress parent-approved cultural & spiritual expedition across India',
+    campusSummary: 'Comfort-paced all-India spiritual expedition welcome to families, seniors & solo seekers',
     overviewText:
       'A meticulously timed 14-day cross-country cultural & spiritual circuit connecting India’s 12 revered Jyotirlingas—combining reserved 3AC rail segments, AC coaches, pre-booked official Darshan slots, and audited stays within walking distance of temple corridors.',
     highlights: [
@@ -1391,12 +1364,12 @@ export const TRIPS = [
     },
     groupDiscounts: [
       { minSize: 2, label: '2–4 Friends / Family', discountPerPerson: 750 },
-      { minSize: 5, label: '5+ Campus Group', discountPerPerson: 1500 },
+      { minSize: 5, label: '5+ Friends & Family Group', discountPerPerson: 1500 },
     ],
     batches: [
-      { id: 'jy-dec-1', dates: '15 Dec – 28 Dec', totalSpots: 12, spotsLeft: 5, womenOnly: false, campusTag: 'Winter Break Mixed Student Batch', status: 'Filling Fast' },
+      { id: 'jy-dec-1', dates: '15 Dec – 28 Dec', totalSpots: 12, spotsLeft: 5, womenOnly: false, campusTag: 'Winter Sacred Circuit Batch', status: 'Filling Fast' },
       { id: 'jy-jan-w', dates: '04 Jan – 17 Jan', totalSpots: 12, spotsLeft: 4, womenOnly: true, campusTag: 'Women-Only Spiritual Circuit', status: 'Women-Only' },
-      { id: 'jy-jan-1', dates: '10 Jan – 23 Jan', totalSpots: 12, spotsLeft: 8, womenOnly: false, campusTag: 'BHU & Pune Peer Cohort', status: 'Open' },
+      { id: 'jy-jan-1', dates: '10 Jan – 23 Jan', totalSpots: 12, spotsLeft: 8, womenOnly: false, campusTag: 'January Heritage & Temple Batch', status: 'Open' },
       { id: 'jy-feb-1', dates: '12 Feb – 25 Feb', totalSpots: 12, spotsLeft: 10, womenOnly: false, campusTag: 'Mahashivratri Circuit', status: 'Open' },
     ],
     itinerary: [
@@ -1463,13 +1436,9 @@ export const TRIPS = [
     ],
     packingChecklist: [
       'Modest traditional attire for temple sanctum entries',
-      'Original Aadhaar + College ID for rail & darshan slots',
+      'Original Aadhaar + Govt Photo ID for rail & darshan slots',
       'Comfortable slip-on sandals & light shawl',
       'Personal medication & reusable water flask',
-    ],
-    reviews: [
-      { student: 'Aditya Deshpande', college: 'COEP Pune', batch: 'December Circuit Batch', quote: 'Taking my parents’ blessing on a student-run 12 Jyotirlinga circuit was surreal—every darshan slot and hotel was spotless.' },
-      { student: 'Nandini Verma', college: 'BHU Varanasi', batch: 'Women-Only Batch', quote: 'Zero touts, transparent hotel standards right next to the corridors, and 3AC rail segments ran like clockwork.' },
     ],
   },
   {
@@ -1490,17 +1459,17 @@ export const TRIPS = [
     basePrice: 19999,
     originalPrice: 23500,
     heroImage:
-      'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1400&q=85',
+      'https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?auto=format&fit=crop&w=1400&q=85',
     gallery: [
-      'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1519904981063-b0cf448d479e?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1642633830182-49b3c651d2a3?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1623492299837-538b650762e6?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1485470733090-0aae1788d5af?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1200&q=80',
     ],
     rating: 4.97,
     reviewCount: 279,
-    campusSummary: 'Flagship international student trek — Voter ID or Passport accepted for Indian students',
+    campusSummary: 'Flagship Himalayan Sanctuary trek — Indian citizens travel smoothly with Voter ID or Passport',
     overviewText:
       'Walk deep into Nepal’s Annapurna Sanctuary along the Modi Khola gorge—sleeping in cozy Gurung mountain teahouses, standing encircled by 8,000-meter Himalayan giants at 13,550 ft, and soaking in natural hot springs at Jhinu Danda.',
     highlights: [
@@ -1519,9 +1488,9 @@ export const TRIPS = [
       meals: 'Freshly Cooked Veg, Dal Bhat & Dietary Needs',
       nearestRailHead: 'Gorakhpur Junction (GKP) via Sunauli Border',
       nearestAirport: 'Pokhara International (PKR) / Kathmandu (KTM)',
-      pickupPointTime: 'Pokhara Lakeside Hostel • 2:00 PM (Day 1)',
-      dropPointTime: 'Pokhara Lakeside Hostel • 10:00 AM (Day 8)',
-      cloakroomStorage: 'Locked Luggage Room at Pokhara Lakeside Hostel',
+      pickupPointTime: 'Pokhara Lakeside Guesthouse • 2:00 PM (Day 1)',
+      dropPointTime: 'Pokhara Lakeside Guesthouse • 10:00 AM (Day 8)',
+      cloakroomStorage: 'Locked Luggage Room at Pokhara Lakeside Guesthouse',
     },
     routeProgression: {
       type: 'elevation',
@@ -1537,7 +1506,7 @@ export const TRIPS = [
     },
     addOns: {
       transport: {
-        label: 'Gorakhpur ↔ Sunauli ↔ Pokhara Student Group Transfer',
+        label: 'Gorakhpur ↔ Sunauli ↔ Pokhara Group Transfer',
         price: 2600,
         detail: 'Border permit assistance & tourist coach to Pokhara',
       },
@@ -1548,8 +1517,8 @@ export const TRIPS = [
       },
     },
     transparencyCard: {
-      verifiedStay: 'Verified Pokhara Lakeside Hostel & Audited Himalayan Teahouses',
-      leaderRatio: '1 Nepal-Licensed English/Hindi Trek Guide + 1 Assistant Guide per 6 Students',
+      verifiedStay: 'Verified Pokhara Lakeside Guesthouse & Audited Himalayan Teahouses',
+      leaderRatio: '1 Nepal-Licensed English/Hindi Trek Guide + 1 Assistant Guide per 6 Travelers',
       costBreakdown: [
         { item: '2 Nights Pokhara Hostel + 5 Nights Mountain Teahouses', amount: 5450 },
         { item: 'ACAP Conservation Permit & TIMS Trekking Card', amount: 2800 },
@@ -1569,13 +1538,13 @@ export const TRIPS = [
     },
     groupDiscounts: [
       { minSize: 2, label: '2–4 Friends Squad', discountPerPerson: 750 },
-      { minSize: 5, label: '5+ Campus Group', discountPerPerson: 1300 },
+      { minSize: 5, label: '5+ Friends & Family Group', discountPerPerson: 1300 },
     ],
     batches: [
-      { id: 'abc-apr-1', dates: '14 Apr – 21 Apr', totalSpots: 12, spotsLeft: 4, womenOnly: false, campusTag: 'IIT Kanpur & IIT BHU Batch', status: 'Filling Fast' },
+      { id: 'abc-apr-1', dates: '14 Apr – 21 Apr', totalSpots: 12, spotsLeft: 4, womenOnly: false, campusTag: 'Spring Sanctuary Batch', status: 'Filling Fast' },
       { id: 'abc-may-w', dates: '10 May – 17 May', totalSpots: 12, spotsLeft: 5, womenOnly: true, campusTag: 'Women-Only Nepal Expedition', status: 'Women-Only' },
-      { id: 'abc-may-1', dates: '18 May – 25 May', totalSpots: 12, spotsLeft: 6, womenOnly: false, campusTag: 'BITS & Manipal Summer Squad', status: 'Open' },
-      { id: 'abc-oct-1', dates: '16 Oct – 23 Oct', totalSpots: 12, spotsLeft: 8, womenOnly: false, campusTag: 'Autumn Crystal-Sky Cohort', status: 'Open' },
+      { id: 'abc-may-1', dates: '18 May – 25 May', totalSpots: 12, spotsLeft: 6, womenOnly: false, campusTag: 'May Himalayan Sanctuary Batch', status: 'Open' },
+      { id: 'abc-oct-1', dates: '16 Oct – 23 Oct', totalSpots: 12, spotsLeft: 8, womenOnly: false, campusTag: 'Autumn Crystal-Sky Batch', status: 'Open' },
     ],
     itinerary: [
       {
@@ -1584,7 +1553,7 @@ export const TRIPS = [
         altitudeOrStop: '2,700 ft',
         distanceKm: 'Arrival day',
         estimatedTimeHrs: 'Briefing 5:00 PM',
-        stay: 'Pokhara Lakeside Student Hostel',
+        stay: 'Pokhara Lakeside Hotel',
         meals: ['Dinner'],
         highlights: ['Phewa Lake sunset', 'ACAP & TIMS permit check', 'Gear inspection'],
         restPacingNote: 'Cloakroom bags checked in before morning jeep departure.',
@@ -1656,7 +1625,7 @@ export const TRIPS = [
         altitudeOrStop: '2,700 ft',
         distanceKm: '4 km walk + 55 km jeep',
         estimatedTimeHrs: '3.5 hrs',
-        stay: 'Pokhara Lakeside Hostel',
+        stay: 'Pokhara Lakeside Guesthouse',
         meals: ['Breakfast', 'Celebration Dinner'],
         highlights: ['Samrung roadhead', 'Lakeside dinner', 'Trek certificates'],
         restPacingNote: 'Afternoon shower & cloakroom bag reunion at Pokhara.',
@@ -1671,19 +1640,15 @@ export const TRIPS = [
         stay: 'Journey Concludes',
         meals: ['Breakfast'],
         highlights: ['Morning lakeside coffee', 'Onward Gorakhpur/Kathmandu transit'],
-        restPacingNote: 'Border transit coordinator assists Indian students back to Sunauli/Gorakhpur.',
+        restPacingNote: 'Border transit coordinator assists travelers smoothly back to Sunauli/Gorakhpur.',
         description: 'Morning breakfast and onward transfer toward Kathmandu or Sunauli/Gorakhpur.',
       },
     ],
     packingChecklist: [
-      'Original Passport OR Voter ID (mandatory for Indian students entering Nepal)',
+      'Original Passport OR Voter ID (mandatory for Indian citizens entering Nepal)',
       '4-season down jacket, thermal layers & trekking poles',
       'Broken-in waterproof trekking boots & gaiters',
       'Water purification tablets & headlamp',
-    ],
-    reviews: [
-      { student: 'Meera Iyer', college: 'IIT Madras', batch: 'April Peer Batch', quote: 'Permit paperwork, Pokhara hostel, and Nepal guides were seamlessly managed. Waking up inside the Annapurna Sanctuary changed me.' },
-      { student: 'Anika Kulkarni', college: 'BITS Pilani', batch: 'Women-Only Batch', quote: 'Having our Voter ID border crossing & teahouses sorted made my first international trek effortless.' },
     ],
   },
 ];
@@ -1691,9 +1656,9 @@ export const TRIPS = [
 export const HOW_IT_WORKS_STEPS = [
   {
     step: '01',
-    title: 'Sign Up (Student Verified)',
+    title: 'Sign In / Join',
     description:
-      'Verify with your college email or student ID in 60 seconds to unlock student-only pricing and campus cohorts.',
+      'Join in 30 seconds with your name, email & phone — open to solo travelers, friends, families & explorers.',
   },
   {
     step: '02',
@@ -1705,13 +1670,13 @@ export const HOW_IT_WORKS_STEPS = [
     step: '03',
     title: 'Connect & Prepare',
     description:
-      'Join your batch peer circle, sync train/bus arrivals with students from your city, and complete your gear checklist.',
+      'Join your batch group, sync train/bus arrivals with fellow travelers, and complete your gear checklist.',
   },
   {
     step: '04',
-    title: 'Plan & Book',
+    title: 'Plan & Enquire',
     description:
-      'Lock your seat solo or with a college squad for automatic group savings and zero hidden basecamp charges.',
+      'Book solo or with friends & family for automatic group savings and zero hidden basecamp charges.',
   },
   {
     step: '05',
@@ -1723,60 +1688,36 @@ export const HOW_IT_WORKS_STEPS = [
 
 export const CAMPUS_COMMUNITIES = [
   {
-    college: 'Delhi University & North Campus',
-    members: '1,420+ Students',
+    college: 'Delhi NCR & North Explorers',
+    members: '1,420+ Travelers',
     nextBatch: 'Sar Pass Trek • 14 May',
     tripId: 'sar-pass-trek',
-    captain: 'Aarav Mehta (SRCC ’26)',
-    note: 'Pooled overnight Volvo & campus WhatsApp orientation',
+    captain: 'Aarav Mehta',
+    note: 'Pooled overnight Volvo & pre-trip WhatsApp orientation',
   },
   {
-    college: 'IIT Delhi, DTU & IIIT-D',
-    members: '980+ Students',
+    college: 'Himalayan Overland Circle',
+    members: '980+ Travelers',
     nextBatch: 'Spiti • 18 May',
     tripId: 'spiti',
-    captain: 'Riya Sharma (IITD ’25)',
-    note: 'Post-exam overland cold desert circuit with stargazing kit',
+    captain: 'Riya Sharma',
+    note: 'All-season cold desert overland circuit with stargazing kit',
   },
   {
-    college: 'IIT Kanpur & IIT BHU',
-    members: '840+ Students',
+    college: 'Ganga–Nepal Trekking Squad',
+    members: '840+ Travelers',
     nextBatch: 'ABC Trek (Annapurna Base Camp) • 14 Apr',
     tripId: 'abc-trek',
-    captain: 'Kabir Verma (IITK ’26)',
-    note: 'Coordinated Gorakhpur–Pokhara student border transit',
+    captain: 'Kabir Verma',
+    note: 'Coordinated Gorakhpur–Pokhara cross-border transit',
   },
   {
-    college: 'BITS Pilani & Manipal',
-    members: '1,110+ Students',
+    college: 'Royal Heritage & Desert Club',
+    members: '1,110+ Travelers',
     nextBatch: 'Rajasthan • 19 Dec',
     tripId: 'rajasthan',
-    captain: 'Ananya Rao (BITS ’25)',
-    note: 'Winter heritage photography & desert camp cohort',
-  },
-];
-
-export const STUDENT_REVIEWS = [
-  {
-    student: 'Tanvi Kulkarni • NIT Surathkal',
-    tripTitle: 'Sar Pass Trek',
-    tripId: 'sar-pass-trek',
-    quote:
-      'Every rupee was listed upfront—microspikes, gaiters, and Grahan homestay included. Zero surprise rentals at Kasol.',
-  },
-  {
-    student: 'Raghav Malhotra • SRCC, DU',
-    tripTitle: 'Spiti',
-    tripId: 'spiti',
-    quote:
-      'Traveled solo from Delhi and ended up meeting 11 students from 4 colleges. Sending postcards from Hikkim was surreal.',
-  },
-  {
-    student: 'Meera Iyer • IIT Madras',
-    tripTitle: 'ABC Trek (Annapurna Base Camp)',
-    tripId: 'abc-trek',
-    quote:
-      'Permit paperwork, Pokhara hostel, and Nepal guides were seamlessly managed. Waking up inside the Annapurna Sanctuary changed me.',
+    captain: 'Ananya Rao',
+    note: 'Heritage fort walks, folk nights & desert stargazing groups',
   },
 ];
 
@@ -1871,7 +1812,7 @@ export const TRIP_TRUST_MODULES = {
     stayMatrix: [
       { dayStop: 'Day 1 • Sangla', sharedStay: 'Triple-Share Riverside Guesthouse', privateUpgrade: 'Private Twin Room (+₹900/person)', washroomType: 'Attached Western + Hot Geyser', hygieneAudit: true },
       { dayStop: 'Day 2 • Tabo', sharedStay: 'Verified Mud-Brick Homestay', privateUpgrade: 'Private Couple/Twin Wing (+₹800/person)', washroomType: 'Attached Western + Bucket Hot Water', hygieneAudit: true },
-      { dayStop: 'Day 3–4 • Kaza', sharedStay: 'Separate M/F Student Hostel', privateUpgrade: 'Private Deluxe Room (+₹1,200/person)', washroomType: 'Attached Western + Solar Heated', hygieneAudit: true },
+      { dayStop: 'Day 3–4 • Kaza', sharedStay: 'Separate M/F Twin/Dorm Hostel', privateUpgrade: 'Private Deluxe Room (+₹1,200/person)', washroomType: 'Attached Western + Solar Heated', hygieneAudit: true },
       { dayStop: 'Day 5 • Langza', sharedStay: 'Traditional Spitian Family Homestay', privateUpgrade: 'Private Attic Room (+₹750/person)', washroomType: 'Clean Traditional Eco-Dry / Indoor', hygieneAudit: true },
       { dayStop: 'Day 6 • Keylong/Sissu', sharedStay: 'Twin/Triple Mountain Lodge', privateUpgrade: 'Private Mountain Room (+₹950/person)', washroomType: 'Attached Western + Geyser', hygieneAudit: true },
     ],
@@ -1890,14 +1831,14 @@ export const TRIP_TRUST_MODULES = {
       checklist: [
         'Download offline Himachal & Spiti Google Maps before leaving Shimla',
         'Carry ₹3,000 cash (ATMs in Kaza occasionally go offline)',
-        'Screenshot Inner-Line Permit & College ID on phone',
+        'Save Inner-Line Permit & Govt Photo ID offline on phone',
       ],
     },
     campusMeetup: {
       title: 'Spiti Acclimatization & Overland Icebreaker',
       dateTime: 'Sunday • 6:30 PM IST (5 Days Prior)',
-      format: 'Live Google Meet + Delhi North Campus Coffee Circle',
-      host: 'Riya Sharma (IITD ’25 • Expedition Captain)',
+      format: 'Live Google Meet + Delhi NCR Orientation',
+      host: 'Riya Sharma (Expedition Captain)',
       peersRsvped: 14,
       agenda: 'Sync Shimla Volvo seats, altitude hydration plan & camera gear sharing.',
     },
@@ -1939,14 +1880,14 @@ export const TRIP_TRUST_MODULES = {
       checklist: [
         'Call parents from Kasol Base before 9 AM Day 1 (next reliable signal Day 4)',
         'Keep 1 spare dry pair of woollen socks in waterproof zip-lock',
-        'Carry original College ID + medical fitness self-declaration',
+        'Carry original Photo ID + medical fitness self-declaration',
       ],
     },
     campusMeetup: {
       title: 'Sar Pass Packing & Delhi ISBT Bus Sync Meetup',
       dateTime: 'Saturday • 7:00 PM IST (4 Days Prior)',
       format: 'Live Google Meet + Kashmiri Gate Transit Squad',
-      host: 'Aarav Mehta (SRCC ’26 • Campus Lead)',
+      host: 'Aarav Mehta (Lead Expedition Host)',
       peersRsvped: 18,
       agenda: 'Pair up for Kashmiri Gate Volvo, verify boot grip & form trail buddy groups.',
     },
@@ -1969,9 +1910,9 @@ export const TRIP_TRUST_MODULES = {
     gearCatalogKey: 'high-altitude',
     isHighAltitudeTrek: false,
     stayMatrix: [
-      { dayStop: 'Day 1–2 • Gangtok', sharedStay: 'Twin/Triple Student Boutique Hotel', privateUpgrade: 'Private Twin View Room (+₹1,100/person)', washroomType: 'Attached Western + Hot Geyser', hygieneAudit: true },
+      { dayStop: 'Day 1–2 • Gangtok', sharedStay: 'Twin/Triple Boutique Mountain Hotel', privateUpgrade: 'Private Twin View Room (+₹1,100/person)', washroomType: 'Attached Western + Hot Geyser', hygieneAudit: true },
       { dayStop: 'Day 3–4 • Lachung', sharedStay: 'Verified Wooden Eco-Lodge', privateUpgrade: 'Private Valley Room (+₹950/person)', washroomType: 'Attached Western + Heated Bucket/Geyser', hygieneAudit: true },
-      { dayStop: 'Day 5 • Gangtok', sharedStay: 'Twin/Triple Student Boutique Hotel', privateUpgrade: 'Private Twin View Room (+₹700/person)', washroomType: 'Attached Western + Hot Geyser', hygieneAudit: true },
+      { dayStop: 'Day 5 • Gangtok', sharedStay: 'Twin/Triple Boutique Mountain Hotel', privateUpgrade: 'Private Twin View Room (+₹700/person)', washroomType: 'Attached Western + Hot Geyser', hygieneAudit: true },
     ],
     networkMeter: [
       { stop: 'NJP & Gangtok', level: 3, label: 'Strong 4G & Hotel Wi-Fi', detail: 'All networks work cleanly across Gangtok.' },
@@ -1994,14 +1935,14 @@ export const TRIP_TRUST_MODULES = {
     campusMeetup: {
       title: 'Sikkim Permit Check & NJP Arrival Meetup',
       dateTime: 'Friday • 8:00 PM IST (6 Days Prior)',
-      format: 'Google Meet (Eastern Campus Cohort)',
-      host: 'Arjun Chatterjee (Jadavpur ’25 • Trip Captain)',
+      format: 'Live Google Meet + Eastern Transit Group',
+      host: 'Arjun Chatterjee (Sikkim Route Captain)',
       peersRsvped: 12,
       agenda: 'Collect permit photo scans, sync NJP train arrivals & coordinate Lachung woollens.',
     },
     readinessQuestions: [
       {
-        q: 'Do you have an original physical Voter ID, Passport, or Driving License (College ID alone is insufficient for North Sikkim permits)?',
+        q: 'Do you have an original physical Voter ID, Passport, or Driving License (required for North Sikkim permits)?',
         options: ['Yes, physical ID ready', 'Getting it ready before trip', 'Need permit guidance'],
       },
       {
@@ -2018,11 +1959,11 @@ export const TRIP_TRUST_MODULES = {
     gearCatalogKey: 'travel-essentials',
     isHighAltitudeTrek: false,
     stayMatrix: [
-      { dayStop: 'Day 1 • Jaipur', sharedStay: 'Separate M/F Heritage Hostel', privateUpgrade: 'Private Haveli Room (+₹900/person)', washroomType: 'Attached Western + Hot Water', hygieneAudit: true },
+      { dayStop: 'Day 1 • Jaipur', sharedStay: 'Separate M/F Heritage Haveli & Guesthouse', privateUpgrade: 'Private Haveli Room (+₹900/person)', washroomType: 'Attached Western + Hot Water', hygieneAudit: true },
       { dayStop: 'Day 2 • Jodhpur', sharedStay: 'Old-Town Audited Haveli', privateUpgrade: 'Private Blue-City Room (+₹850/person)', washroomType: 'Attached Western + Geyser', hygieneAudit: true },
-      { dayStop: 'Day 3 • Jaisalmer', sharedStay: 'Fort-View Student Guesthouse', privateUpgrade: 'Private Heritage Room (+₹850/person)', washroomType: 'Attached Western + Geyser', hygieneAudit: true },
+      { dayStop: 'Day 3 • Jaisalmer', sharedStay: 'Fort-View Guesthouse', privateUpgrade: 'Private Heritage Room (+₹850/person)', washroomType: 'Attached Western + Geyser', hygieneAudit: true },
       { dayStop: 'Day 4 • Sam Sand Dunes', sharedStay: 'Twin/Triple Swiss Desert Tents', privateUpgrade: 'Private Luxury Tent (+₹1,100/person)', washroomType: 'Attached Western En-Suite Tent', hygieneAudit: true },
-      { dayStop: 'Day 5 • Udaipur', sharedStay: 'Lakeside Audited Hostel', privateUpgrade: 'Private Lake-View Room (+₹1,000/person)', washroomType: 'Attached Western + Geyser', hygieneAudit: true },
+      { dayStop: 'Day 5 • Udaipur', sharedStay: 'Lakeside Audited Hotel', privateUpgrade: 'Private Lake-View Room (+₹1,000/person)', washroomType: 'Attached Western + Geyser', hygieneAudit: true },
     ],
     networkMeter: [
       { stop: 'Jaipur & Jodhpur', level: 3, label: 'Strong 5G/4G + Hostel Wi-Fi', detail: 'Seamless coverage and high-speed Wi-Fi across both cities.' },
@@ -2037,7 +1978,7 @@ export const TRIP_TRUST_MODULES = {
         { role: 'Rajasthan Tourist Police', number: '112 / 1363' },
       ],
       checklist: [
-        'Carry original physical College ID to get 50% student discounts at ASI forts',
+        'Carry original Photo ID for fort & monument entry (student/senior discounts where applicable)',
         'Pack sun hat, SPF 50 sunscreen & fleece for desert night chill',
         'Keep ₹1,500 cash for small bazaar crafts & folk artist tips',
       ],
@@ -2046,9 +1987,9 @@ export const TRIP_TRUST_MODULES = {
       title: 'Rajasthan Heritage & Photography Squad Meetup',
       dateTime: 'Wednesday • 7:30 PM IST (5 Days Prior)',
       format: 'Google Meet + Jaipur Rail Arrival Sync',
-      host: 'Devansh Joshi (NID ’25 • Heritage Host)',
+      host: 'Devansh Joshi (Rajasthan Heritage Host)',
       peersRsvped: 16,
-      agenda: 'Share ASI student-ticket tricks, sunrise photo spots & evening desert jam playlist.',
+      agenda: 'Share ASI traveler-ticket tricks, sunrise photo spots & evening desert jam playlist.',
     },
     readinessQuestions: [
       {
@@ -2060,7 +2001,7 @@ export const TRIP_TRUST_MODULES = {
         options: ['Yes, packing layers', 'Adding thermal rental', 'Need packing list'],
       },
       {
-        q: 'Do you have your valid physical College ID ready for 50% monument ticket discounts?',
+        q: 'Do you have a valid original Government Photo ID ready for monument & hotel check-in?',
         options: ['Yes, valid ID ready', 'Getting bonafide letter', 'Will pay standard ticket'],
       },
     ],
@@ -2085,14 +2026,14 @@ export const TRIP_TRUST_MODULES = {
       checklist: [
         'Screenshot fixed-rate Solang adventure price card to avoid tout overcharging',
         'Carry grippy sneakers for misty rocks near Jogini Waterfall',
-        'Keep College ID & Volvo e-ticket offline',
+        'Keep Govt Photo ID & Volvo e-ticket offline',
       ],
     },
     campusMeetup: {
       title: 'Manali Weekend Squad & Majnu Ka Tila Bus Meetup',
       dateTime: 'Thursday • 8:00 PM IST (3 Days Prior)',
       format: 'Google Meet + Delhi Boarding Group',
-      host: 'Pranav Sethi (DTU ’26 • Campus Host)',
+      host: 'Pranav Sethi (Manali Route Host)',
       peersRsvped: 15,
       agenda: 'Coordinate Delhi Volvo boarding point, Solang activity slots & acoustic bonfire playlist.',
     },
@@ -2140,7 +2081,7 @@ export const TRIP_TRUST_MODULES = {
       title: 'Chandrataal Altitude & Offroad Prep Call',
       dateTime: 'Saturday • 7:00 PM IST (4 Days Prior)',
       format: 'Google Meet',
-      host: 'Siddharth Bansal (PEC ’25 • Trip Lead)',
+      host: 'Siddharth Bansal (Alpine Trip Lead)',
       peersRsvped: 11,
       agenda: 'Review Sissu acclimatization night, layering for 14,100 ft & camera battery care.',
     },
@@ -2191,7 +2132,7 @@ export const TRIP_TRUST_MODULES = {
       title: 'Panch Kedar 11-Day Conditioning & Biometric Pass Briefing',
       dateTime: 'Sunday • 5:30 PM IST (7 Days Prior)',
       format: 'Google Meet',
-      host: 'Utkarsh Tiwari (IIT BHU ’25 • Pilgrimage Trek Lead)',
+      host: 'Utkarsh Tiwari (Garhwal Pilgrimage Lead)',
       peersRsvped: 10,
       agenda: 'Verify Char Dham registration, shoe break-in check & daily 12–16 km stamina pacing.',
     },
@@ -2232,7 +2173,7 @@ export const TRIP_TRUST_MODULES = {
         { role: 'Indian Railways Helpline', number: '139' },
       ],
       checklist: [
-        'Carry original Aadhaar + College ID for all 3AC rail segments & shrine slot checks',
+        'Carry original Govt Photo ID / Aadhaar for all 3AC rail segments & shrine checks',
         'Pack modest traditional attire (kurta/saree/dhoti option for sanctum entry)',
         'Save offline folder of all Darshan slot PDFs & hotel addresses',
       ],
@@ -2240,8 +2181,8 @@ export const TRIP_TRUST_MODULES = {
     campusMeetup: {
       title: '12 Jyotirlinga Multi-State Rail & Darshan Orientation',
       dateTime: 'Saturday • 6:00 PM IST (7 Days Prior)',
-      format: 'Google Meet (Students & Parents Welcome)',
-      host: 'Aditya Deshpande (COEP ’25 • Circuit Lead)',
+      format: 'Google Meet (Solo, Friends & Families Welcome)',
+      host: 'Aditya Deshpande (All-India Circuit Lead)',
       peersRsvped: 17,
       agenda: 'Walk through 14-day rail schedule, temple dress codes & daily parent update group.',
     },
@@ -2264,7 +2205,7 @@ export const TRIP_TRUST_MODULES = {
     gearCatalogKey: 'high-altitude',
     isHighAltitudeTrek: true,
     stayMatrix: [
-      { dayStop: 'Day 1 & 7 • Pokhara', sharedStay: 'Separate M/F Lakeside Hostel', privateUpgrade: 'Private Lakeside Room (+₹1,400)', washroomType: 'Attached Western + Hot Shower', hygieneAudit: true },
+      { dayStop: 'Day 1 & 7 • Pokhara', sharedStay: 'Separate M/F Lakeside Guesthouse', privateUpgrade: 'Private Lakeside Room (+₹1,400)', washroomType: 'Attached Western + Hot Shower', hygieneAudit: true },
       { dayStop: 'Day 2 • Sinuwa', sharedStay: 'Verified Gurung Teahouse', privateUpgrade: 'Private Twin Lodge Room (+₹900)', washroomType: 'Clean Common Western', hygieneAudit: true },
       { dayStop: 'Day 3 • Deurali', sharedStay: 'High-Valley Mountain Teahouse', privateUpgrade: 'Twin Teahouse Room (+₹800)', washroomType: 'Clean Common Western / Squat', hygieneAudit: true },
       { dayStop: 'Day 4 • ABC Sanctuary (13,550 ft)', sharedStay: 'Base Camp Alpine Teahouse', privateUpgrade: 'Twin Heated Blanket Room (+₹950)', washroomType: 'Clean Common Squat/Western', hygieneAudit: true },
@@ -2278,7 +2219,7 @@ export const TRIP_TRUST_MODULES = {
     offlinePack: {
       emergencyNumbers: [
         { role: 'Pokhara Basecamp Ops (24×7)', number: '+977 98010 99001' },
-        { role: 'India Cross-Border Student Desk', number: '+91 98100 99001' },
+        { role: 'India Cross-Border Help Desk', number: '+91 98100 99001' },
         { role: 'Nepal Tourist Police (Pokhara)', number: '1144 / +977 61-462761' },
       ],
       checklist: [
@@ -2291,13 +2232,13 @@ export const TRIP_TRUST_MODULES = {
       title: 'Annapurna Sanctuary Border Crossing & Teahouse Prep Call',
       dateTime: 'Sunday • 7:00 PM IST (7 Days Prior)',
       format: 'Google Meet + Gorakhpur Transit Group',
-      host: 'Meera Iyer (IITM ’25 • Expedition Lead)',
+      host: 'Meera Iyer (Annapurna Expedition Lead)',
       peersRsvped: 13,
       agenda: 'Check Voter ID / Passport validity, Sunauli–Pokhara bus pooling & stair-conditioning tips.',
     },
     readinessQuestions: [
       {
-        q: 'Do you hold a valid original Passport OR Voter ID card (mandatory for Indian students in Nepal)?',
+        q: 'Do you hold a valid original Passport OR Voter ID card (mandatory for Indian citizens entering Nepal)?',
         options: ['Yes, Passport / Voter ID ready', 'Collecting Voter ID this week', 'Need document help'],
       },
       {
@@ -2400,144 +2341,5 @@ export const WIZARD_TRIP_PROFILES = {
     gearRecommended: false,
   },
 };
-
-export const TRAVELLER_TYPES = [
-  'First-Time Trekker',
-  'Solo Female',
-  'Campus Group',
-];
-
-export const INITIAL_VERIFIED_STORIES = [
-  {
-    id: 'st-1',
-    studentName: 'Isha Nair',
-    college: 'Miranda House, Delhi University',
-    tripId: 'sar-pass-trek',
-    tripTitle: 'Sar Pass Trek',
-    travellerType: 'Solo Female',
-    rating: 5,
-    headline: 'My first Himalayan snow pass with a Women-Only cohort',
-    story:
-      'Signed up solo after mid-sems and walked into Kasol Base feeling nervous. Our female trek lead paired everyone into buddy circles, microspikes were fitted right there, and sliding down from 13,800 ft into Biskeri was pure euphoria.',
-    dateLabel: 'May Batch',
-  },
-  {
-    id: 'st-2',
-    studentName: 'Tanvi Kulkarni',
-    college: 'NIT Surathkal',
-    tripId: 'sar-pass-trek',
-    tripTitle: 'Sar Pass Trek',
-    travellerType: 'First-Time Trekker',
-    rating: 5,
-    headline: 'Zero surprise rentals and clean Grahan homestays',
-    story:
-      'What convinced my parents was the itemized Transparency Card. Microspikes, gaiters, and Grahan wooden homestays were all listed upfront with zero extra basecamp charges.',
-    dateLabel: 'May Batch',
-  },
-  {
-    id: 'st-3',
-    studentName: 'Raghav Malhotra',
-    college: 'SRCC, Delhi University',
-    tripId: 'spiti',
-    tripTitle: 'Spiti',
-    travellerType: 'Campus Group',
-    rating: 5,
-    headline: 'Postcards from Hikkim & Milky Way skies in Langza',
-    story:
-      'Six of us from college booked together with the squad discount. Staging acclimatization along Kinnaur kept everyone headache-free all the way to Kaza and Komic.',
-    dateLabel: 'May Batch',
-  },
-  {
-    id: 'st-4',
-    studentName: 'Anika Kulkarni',
-    college: 'BITS Pilani',
-    tripId: 'abc-trek',
-    tripTitle: 'ABC Trek (Annapurna Base Camp)',
-    travellerType: 'Solo Female',
-    rating: 5,
-    headline: 'Sunrise inside the Annapurna Sanctuary at 13,550 ft',
-    story:
-      'Having Gorakhpur border guidance, Voter ID permit verification, and warm Gurung teahouses sorted made my first international trek effortless.',
-    dateLabel: 'April Batch',
-  },
-  {
-    id: 'st-5',
-    studentName: 'Devansh Joshi',
-    college: 'NID Ahmedabad',
-    tripId: 'rajasthan',
-    tripTitle: 'Rajasthan',
-    travellerType: 'Campus Group',
-    rating: 5,
-    headline: 'Four royal cities & Sam Dunes stargazing on a student budget',
-    story:
-      'Our college IDs got us half-price entry at Amer and Mehrangarh, and sleeping under Thar Desert stars with Manganiyar folk music felt timeless.',
-    dateLabel: 'December Batch',
-  },
-  {
-    id: 'st-6',
-    studentName: 'Srishti Mohanty',
-    college: 'KIIT Bhubaneswar',
-    tripId: 'sikkim',
-    tripTitle: 'Sikkim',
-    travellerType: 'Solo Female',
-    rating: 5,
-    headline: 'Permits handled seamlessly from NJP to Zero Point',
-    story:
-      'North Sikkim PAP paperwork usually stresses students out, but Safar Unscripted had everything ready before we reached Gangtok. Lachung felt like a postcard.',
-    dateLabel: 'April Batch',
-  },
-  {
-    id: 'st-7',
-    studentName: 'Pranav Sethi',
-    college: 'DTU Delhi',
-    tripId: 'manali',
-    tripTitle: 'Manali',
-    travellerType: 'First-Time Trekker',
-    rating: 5,
-    headline: 'Jogini Falls hike, Sissu & zero tourist-trap markups',
-    story:
-      'Old Manali riverside chalet + fixed-rate Solang activity card saved our 4-day semester break from getting ripped off.',
-    dateLabel: 'May Batch',
-  },
-  {
-    id: 'st-8',
-    studentName: 'Siddharth Bansal',
-    college: 'PEC Chandigarh',
-    tripId: 'chandrataal-lake',
-    tripTitle: 'Chandrataal Lake',
-    travellerType: 'Campus Group',
-    rating: 5,
-    headline: 'Staging in Sissu made 14,100 ft feel effortless',
-    story:
-      'Eco-regulated camping away from the fragile shore and early-morning mirror reflections at Chandrataal—worth every kilometer on the Batal track.',
-    dateLabel: 'June Batch',
-  },
-  {
-    id: 'st-9',
-    studentName: 'Utkarsh Tiwari',
-    college: 'IIT BHU',
-    tripId: 'panch-kedar-darshan',
-    tripTitle: 'Panch Kedar Darshan',
-    travellerType: 'First-Time Trekker',
-    rating: 5,
-    headline: 'All 5 shrines & Panar Bugyal ridge in one soulful flow',
-    story:
-      'Biometric passes, Garhwali village homestays, and steady daily SpO2 checks kept our 11-day pilgrimage safe and deeply memorable.',
-    dateLabel: 'May Batch',
-  },
-  {
-    id: 'st-10',
-    studentName: 'Nandini Verma',
-    college: 'BHU Varanasi',
-    tripId: '12-jyotirlinga',
-    tripTitle: '12 Jyotirlinga',
-    travellerType: 'Solo Female',
-    rating: 5,
-    headline: 'Safe corridor hotels & pre-booked Darshan across 8 states',
-    story:
-      'Travelling across India from Kashi to Rameshwaram with verified college peers and zero temple-queue touts gave my family complete peace of mind.',
-    dateLabel: 'January Batch',
-  },
-];
 
 

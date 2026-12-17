@@ -1,16 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
+import BookingConfirmModal from './components/BookingConfirmModal';
+import CommunityHub from './components/CommunityHub';
 import DestinationAtmosphere from './components/DestinationAtmosphere';
 import DestinationMarquee from './components/DestinationMarquee';
 import Footer from './components/Footer';
+import HeritageCharacterStage from './components/HeritageCharacterStage';
 import HeroSection from './components/HeroSection';
 import HowItWorksStrip from './components/HowItWorksStrip';
 import Navbar from './components/Navbar';
-import StudentAuthModal from './components/StudentAuthModal';
-import StudentReviewsView from './components/StudentReviewsView';
+import StudentAuthModal, {
+  TRAVELER_STORAGE_KEY,
+} from './components/StudentAuthModal';
 import TripDetailPage from './components/TripDetailPage';
 import TripsCatalog from './components/TripsCatalog';
 import TrustAndCommunitySections from './components/TrustAndCommunitySections';
-import { INITIAL_VERIFIED_STORIES, TRIPS } from './data/tripsData';
+import { TRIPS } from './data/tripsData';
 
 const INITIAL_FILTERS = {
   destinationId: 'all',
@@ -20,9 +24,6 @@ const INITIAL_FILTERS = {
 
 function getRouteFromLocation() {
   const path = window.location.pathname;
-  if (path === '/reviews') {
-    return { view: 'reviews', tripId: null };
-  }
   if (path.startsWith('/trip/')) {
     const id = path.replace('/trip/', '').replace(/\/+$/, '').trim();
     if (TRIPS.some((t) => t.id === id)) {
@@ -30,9 +31,6 @@ function getRouteFromLocation() {
     }
   }
   const hash = window.location.hash;
-  if (hash === '#reviews') {
-    return { view: 'reviews', tripId: null };
-  }
   if (hash.startsWith('#trip/')) {
     const id = hash.replace('#trip/', '').trim();
     if (TRIPS.some((t) => t.id === id)) {
@@ -42,13 +40,23 @@ function getRouteFromLocation() {
   return { view: 'home', tripId: null };
 }
 
+function getStoredTraveler() {
+  try {
+    const raw = localStorage.getItem(TRAVELER_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
   const [route, setRoute] = useState(getRouteFromLocation);
   const [activeCategory, setActiveCategory] = useState('all');
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [studentUser, setStudentUser] = useState(null);
-  const [stories, setStories] = useState(INITIAL_VERIFIED_STORIES);
+  const [studentUser, setStudentUser] = useState(getStoredTraveler);
+  const [enquiryTripId, setEnquiryTripId] = useState(null);
+  const [communityTripId, setCommunityTripId] = useState(null);
 
   useEffect(() => {
     const syncFromUrl = () => {
@@ -65,6 +73,11 @@ export default function App() {
   const activeTrip = useMemo(
     () => (route.view === 'trip' ? TRIPS.find((t) => t.id === route.tripId) || null : null),
     [route]
+  );
+
+  const enquiryTrip = useMemo(
+    () => (enquiryTripId ? TRIPS.find((t) => t.id === enquiryTripId) || TRIPS[0] : null),
+    [enquiryTripId]
   );
 
   const filteredTrips = useMemo(() => {
@@ -134,14 +147,17 @@ export default function App() {
     window.history.pushState({}, '', `/trip/${tripId}`);
   };
 
-  const handleOpenReviewsPage = () => {
-    setRoute({ view: 'reviews', tripId: null });
-    window.history.pushState({}, '', '/reviews');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const handleLogout = () => {
+    try {
+      localStorage.removeItem(TRAVELER_STORAGE_KEY);
+    } catch {
+      // Ignore storage removal errors
+    }
+    setStudentUser(null);
   };
 
-  const handleAddStory = (newStory) => {
-    setStories((prev) => [newStory, ...prev]);
+  const handleOpenCommunity = (targetTripId) => {
+    setCommunityTripId(targetTripId || activeTrip?.id || TRIPS[0].id);
   };
 
   return (
@@ -151,7 +167,7 @@ export default function App() {
         onGoHome={handleGoHome}
         onOpenAuthModal={() => setIsAuthModalOpen(true)}
         studentUser={studentUser}
-        onLogout={() => setStudentUser(null)}
+        onLogout={handleLogout}
       />
 
       <main className="flex-1">
@@ -161,20 +177,12 @@ export default function App() {
             <TripDetailPage
               trip={activeTrip}
               initialTravellers={filters.travellers}
-              studentUser={studentUser}
               onBackHome={handleGoHome}
               onSelectTrip={handleSelectTrip}
+              onOpenEnquiry={(id) => setEnquiryTripId(id || activeTrip.id)}
+              onOpenCommunity={handleOpenCommunity}
             />
           </>
-        ) : route.view === 'reviews' ? (
-          <StudentReviewsView
-            stories={stories}
-            onAddStory={handleAddStory}
-            onSelectTrip={handleSelectTrip}
-            studentUser={studentUser}
-            isStandalonePage
-            onBackHome={handleGoHome}
-          />
         ) : (
           <>
             <HeroSection
@@ -200,11 +208,7 @@ export default function App() {
 
             <TrustAndCommunitySections
               onSelectTrip={handleSelectTrip}
-              onOpenAuthModal={() => setIsAuthModalOpen(true)}
-              stories={stories}
-              onAddStory={handleAddStory}
-              studentUser={studentUser}
-              onOpenReviewsPage={handleOpenReviewsPage}
+              onOpenCommunity={handleOpenCommunity}
             />
           </>
         )}
@@ -213,9 +217,35 @@ export default function App() {
       <Footer
         onSelectTrip={handleSelectTrip}
         onNavigateSection={handleNavigateSection}
-        onOpenReviewsPage={handleOpenReviewsPage}
       />
 
+      {/* Interactive 9-Destination Travel Guide Character */}
+      <HeritageCharacterStage
+        tripId={activeTrip?.id || null}
+        onOpenEnquiry={(id) => setEnquiryTripId(id || TRIPS[0].id)}
+      />
+
+      {/* Privacy-First Community Hub Modal */}
+      <CommunityHub
+        isOpen={Boolean(communityTripId)}
+        onClose={() => setCommunityTripId(null)}
+        initialTripId={communityTripId || activeTrip?.id || TRIPS[0].id}
+        studentUser={studentUser}
+      />
+
+      {/* Global WhatsApp Enquiry Modal */}
+      <BookingConfirmModal
+        isOpen={Boolean(enquiryTripId)}
+        onClose={() => setEnquiryTripId(null)}
+        studentUser={studentUser}
+        bookingSummary={
+          enquiryTrip
+            ? { tripId: enquiryTrip.id, tripTitle: enquiryTrip.title }
+            : null
+        }
+      />
+
+      {/* Sign In / Join Modal */}
       <StudentAuthModal
         isOpen={isAuthModalOpen}
         onClose={() => setIsAuthModalOpen(false)}

@@ -34,9 +34,9 @@ export default function HowItWorksStrip({ onOpenAuthModal }) {
           <div id="how-it-works-heading">
             <SectionTitle
               eyebrow="How It Works"
-              lead="Campus to"
+              lead="Dream to"
               accent="Trailhead"
-              subtitle="Five quick steps with verified college cohorts."
+              subtitle="Five easy steps for solo travelers, friends, families & explorers."
               className="text-3xl sm:text-4xl"
             />
           </div>
@@ -46,7 +46,7 @@ export default function HowItWorksStrip({ onOpenAuthModal }) {
             onClick={onOpenAuthModal}
             className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#E11D74] px-5 py-2.5 text-sm font-bold text-[#FFFBF2] shadow-lg shadow-[#E11D74]/30 transition-all hover:from-[#E11D74] hover:to-[#FACC15] hover:text-[#140E24]"
           >
-            <span>Verify Student ID</span>
+            <span>Sign In / Join</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>

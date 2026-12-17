@@ -267,7 +267,7 @@ export default function TripTransparencyModule({ trip, trustData, currency }) {
       <SlideOverDrawer
         isOpen={activeDrawer === 'hygiene'}
         onClose={() => setActiveDrawer(null)}
-        eyebrow="Verified Campus Standards"
+        eyebrow="Verified Stay Standards"
         title="Stay & Hygiene Audit"
       >
         <div className="space-y-6">

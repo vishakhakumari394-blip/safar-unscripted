@@ -97,7 +97,7 @@ export default function HeroSection({
       <div className="relative z-10 mx-auto flex w-full max-w-7xl items-start justify-between px-4 pt-6 sm:px-6 lg:px-8">
         <span className="inline-flex items-center gap-2 rounded-full border border-[#FFFBF2]/15 bg-[#1F1736]/75 px-3.5 py-1.5 text-xs font-bold tracking-wider text-[#FFFBF2] uppercase backdrop-blur-xl">
           <span className="h-2 w-2 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#E11D74]" aria-hidden="true" />
-          9 Verified Student Journeys
+          9 Verified Curated Journeys
         </span>
 
         <div className="flex items-center gap-4">
@@ -232,10 +232,10 @@ export default function HeroSection({
                 <Users className="h-5 w-5 shrink-0 text-[#F59E0B]" aria-hidden="true" />
                 <div>
                   <span className="block text-[10px] font-bold tracking-wider text-[#D8D0E8] uppercase">
-                    Cohort
+                    Group Size
                   </span>
                   <span className="text-sm font-bold text-[#FFFBF2]">
-                    {filters.travellers} {filters.travellers === 1 ? 'Student' : 'Students'}
+                    {filters.travellers} {filters.travellers === 1 ? 'Traveler' : 'Travelers'}
                   </span>
                 </div>
               </div>

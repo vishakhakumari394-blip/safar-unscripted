@@ -1,14 +1,127 @@
-import { useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { useRef, useState } from 'react';
+import { AnimatePresence, motion, useInView } from 'framer-motion';
 import {
   Activity,
-  ArrowRight,
+  Backpack,
+  BedDouble,
+  Briefcase,
+  Bus,
+  FileCheck2,
+  HeartPulse,
+  Home,
+  MapPin,
   Mountain,
   ShieldCheck,
+  Users,
+  Utensils,
   Wifi,
 } from 'lucide-react';
 import { AnimatedNumberCounter } from './AnimatedStatCounter';
 import SectionTitle from './SectionTitle';
+
+const ESSENTIALS_TABS = [
+  { id: 'stay', emoji: '🏕️', label: 'Stay & Meals' },
+  { id: 'transit', emoji: '🚌', label: 'Transit & Permits' },
+  { id: 'safety', emoji: '🩺', label: 'Safety & Altitude' },
+  { id: 'gear', emoji: '🎒', label: 'Gear & Network' },
+];
+
+function shortBadge(text = '', fallback = 'Verified') {
+  if (!text) return fallback;
+  const clean = text.split('•')[0].split('(')[0].trim();
+  const words = clean.split(/\s+/);
+  return words.length > 4 ? words.slice(0, 4).join(' ') : clean;
+}
+
+function buildEssentialsCards(trip, trustData, netLabel) {
+  const qf = trip.quickFacts || {};
+  const isHighAlt = Boolean(trustData?.isHighAltitudeTrek);
+  const hasPermits =
+    trip.id === 'spiti' || trip.id === 'sikkim' || trip.id === 'chandrataal-lake' || trip.id === 'abc-trek';
+
+  return {
+    stay: [
+      {
+        icon: Home,
+        title: 'Audited Stays',
+        badge: shortBadge(qf.stayType, 'Verified Homestays'),
+        accent: '#10B981',
+      },
+      {
+        icon: Utensils,
+        title: 'Fresh Meals',
+        badge: 'Pure Veg + Jain',
+        accent: '#F59E0B',
+      },
+      {
+        icon: BedDouble,
+        title: 'Room Wings',
+        badge: 'Shared & Private Options',
+        accent: '#14B8A6',
+      },
+    ],
+    transit: [
+      {
+        icon: Bus,
+        title: 'Route Transit',
+        badge: shortBadge(qf.routeType, trip.scopeTypeBadge),
+        accent: '#14B8A6',
+      },
+      {
+        icon: FileCheck2,
+        title: 'Entry Permits',
+        badge: hasPermits ? 'Zero Hidden Permits' : 'All Checkpoints Sorted',
+        accent: '#FACC15',
+      },
+      {
+        icon: MapPin,
+        title: 'Start Hub',
+        badge: shortBadge(qf.pickupPointTime, trip.basecamp),
+        accent: '#E11D74',
+      },
+    ],
+    safety: [
+      {
+        icon: HeartPulse,
+        title: 'Medical Support',
+        badge: isHighAlt ? 'Oxygen Cylinder On-Trek' : 'First-Aid Certified',
+        accent: '#E11D74',
+      },
+      {
+        icon: Users,
+        title: 'Batch Leaders',
+        badge: shortBadge(trip.transparencyCard?.leaderRatio, 'Certified Trip Lead'),
+        accent: '#10B981',
+      },
+      {
+        icon: Mountain,
+        title: 'Pacing Style',
+        badge: shortBadge(trip.difficulty, 'Gradual Acclimatization'),
+        accent: '#14B8A6',
+      },
+    ],
+    gear: [
+      {
+        icon: Wifi,
+        title: 'Trail Signal',
+        badge: netLabel,
+        accent: '#F59E0B',
+      },
+      {
+        icon: Backpack,
+        title: 'Gear Rentals',
+        badge: trustData?.gearCatalogKey === 'high-altitude' ? 'Boots & Jackets At Base' : 'Travel Essentials Kit',
+        accent: '#14B8A6',
+      },
+      {
+        icon: Briefcase,
+        title: 'Luggage Hold',
+        badge: shortBadge(qf.cloakroomStorage, 'Safe Cloakroom'),
+        accent: '#10B981',
+      },
+    ],
+  };
+}
 
 function extractPeakAltitude(trip) {
   const stops = trip?.routeProgression?.stops || [];
@@ -99,9 +212,10 @@ function CircularSvgRing({ percent, color, glowId, inView, children }) {
   );
 }
 
-export default function VisualGaugesStrip({ trip, trustData, onOpenLogistics }) {
+export default function VisualGaugesStrip({ trip, trustData }) {
   const stripRef = useRef(null);
   const inView = useInView(stripRef, { once: true, amount: 0.25 });
+  const [activeEssentialsTab, setActiveEssentialsTab] = useState('stay');
 
   const peak = extractPeakAltitude(trip);
   const peakPct = peak.isAltitude ? Math.min(100, Math.round((peak.value / 17000) * 100)) : 84;
@@ -109,13 +223,16 @@ export default function VisualGaugesStrip({ trip, trustData, onOpenLogistics }) 
   const hygienePct = 98;
   const net = getAverageNetwork(trustData?.networkMeter);
 
+  const tabCardsMap = buildEssentialsCards(trip, trustData, net.label);
+  const visibleCards = tabCardsMap[activeEssentialsTab] || tabCardsMap.stay;
+
   return (
     <section
       id="sec-quick-facts"
       ref={stripRef}
       className="relative overflow-hidden rounded-3xl border border-[#FFFBF2]/15 bg-[#1F1736]/75 p-6 text-[#FFFBF2] shadow-2xl backdrop-blur-xl sm:p-8"
     >
-      {/* Subtle 10% sage & champagne radial aura */}
+      {/* Subtle radial aura */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-20 -left-16 h-60 w-60 rounded-full bg-[#1F1736]/25 blur-3xl"
@@ -129,20 +246,9 @@ export default function VisualGaugesStrip({ trip, trustData, onOpenLogistics }) 
         <SectionTitle
           eyebrow="At-A-Glance Telemetry"
           lead="Trip"
-          accent="Pulse"
-          subtitle="Four live metrics — tap below for full logistics."
+          accent="Essentials"
+          subtitle="Live gauges & 4 quick scannable essentials tabs."
         />
-
-        <motion.button
-          type="button"
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.96 }}
-          onClick={onOpenLogistics}
-          className="inline-flex shrink-0 cursor-pointer items-center gap-2 self-start rounded-full bg-gradient-to-r from-[#F59E0B] to-[#E11D74] px-5 py-2.5 text-xs font-extrabold tracking-wide text-[#FFFBF2] shadow-lg transition-colors hover:from-[#E11D74] hover:to-[#FACC15] sm:self-auto"
-        >
-          <span>See All 12 Logistics</span>
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </motion.button>
       </div>
 
       {/* 4 Animated SVG Gauges */}
@@ -246,6 +352,78 @@ export default function VisualGaugesStrip({ trip, trustData, onOpenLogistics }) 
           </p>
           <p className="mt-0.5 text-xs font-medium text-[#F59E0B]">{net.label}</p>
         </div>
+      </div>
+
+      {/* 4-Tab Visual Essentials Bar */}
+      <div className="relative z-10 mt-7 border-t border-[#FFFBF2]/15 pt-6">
+        <div
+          role="tablist"
+          aria-label="Trip essentials categories"
+          className="flex flex-wrap gap-2"
+        >
+          {ESSENTIALS_TABS.map((tab) => {
+            const active = activeEssentialsTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveEssentialsTab(tab.id)}
+                className={`relative inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-bold transition-all ${
+                  active
+                    ? 'border-[#F59E0B] bg-gradient-to-r from-[#F59E0B] to-[#E11D74] text-[#FFFBF2] shadow-md shadow-[#E11D74]/25'
+                    : 'border-[#FFFBF2]/15 bg-[#140E24]/65 text-[#D8D0E8] hover:border-[#F59E0B]/45 hover:text-[#FFFBF2]'
+                }`}
+              >
+                <span aria-hidden="true">{tab.emoji}</span>
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeEssentialsTab}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-3"
+          >
+            {visibleCards.map((card, idx) => {
+              const Icon = card.icon;
+              return (
+                <motion.div
+                  key={card.title}
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.22, delay: idx * 0.05 }}
+                  className="flex items-center gap-3.5 rounded-2xl border border-[#FFFBF2]/15 bg-[#140E24]/70 p-4 shadow-md backdrop-blur-md"
+                >
+                  <div
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#FFFBF2]/15 bg-[#1F1736]"
+                    style={{ color: card.accent }}
+                  >
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <h4 className="font-display text-sm font-extrabold text-[#FFFBF2]">
+                      {card.title}
+                    </h4>
+                    <span
+                      className="mt-1 inline-block rounded-full border border-[#FFFBF2]/15 bg-[#1F1736] px-2.5 py-0.5 text-[11px] font-bold"
+                      style={{ color: card.accent }}
+                    >
+                      {card.badge}
+                    </span>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </section>
   );

@@ -30,7 +30,7 @@ const DURATION_OPTIONS = [
 ];
 
 const GROUP_PREFERENCES = [
-  { id: 'campus-cohort', label: 'Campus Cohort', hint: 'Travel with mixed verified college peers' },
+  { id: 'campus-cohort', label: 'Open Group Batch', hint: 'Solo travelers, friends & families welcome' },
   { id: 'women-only', label: 'Women-Only Batch', hint: 'Female trip lead & women-only squad' },
   { id: 'solo-beginner', label: 'Solo Beginner-Friendly', hint: 'Gentle pacing & easy buddy pairing' },
 ];
@@ -82,7 +82,7 @@ export default function PlanTripWizard({ onSelectTrip }) {
         reasons.push('Beginner-Friendly');
       } else if (groupPref === 'campus-cohort') {
         score += 10;
-        reasons.push('Active Campus Cohort');
+        reasons.push('Open Community Batch');
       }
 
       return { trip, score, reasons };
@@ -132,7 +132,7 @@ export default function PlanTripWizard({ onSelectTrip }) {
                   {[
                     { num: 1, title: 'Vibe' },
                     { num: 2, title: 'Budget & Days' },
-                    { num: 3, title: 'Squad Style' },
+                    { num: 3, title: 'Group Style' },
                     { num: 4, title: 'Gear & Meals' },
                   ].map((s) => {
                     const isCurrent = step === s.num;
@@ -218,7 +218,7 @@ export default function PlanTripWizard({ onSelectTrip }) {
                     Step 2 of 4
                   </p>
                   <h3 className="font-display mt-1 text-2xl font-extrabold text-[#FFFBF2]">
-                    Set your student budget &amp; duration
+                    Set your budget &amp; duration
                   </h3>
 
                   <div className="mt-6 space-y-6">
@@ -228,7 +228,7 @@ export default function PlanTripWizard({ onSelectTrip }) {
                           htmlFor="wizard-budget"
                           className="text-xs font-bold tracking-wider text-[#D8D0E8] uppercase"
                         >
-                          Target Budget Per Student
+                          Target Budget Per Person
                         </label>
                         <span className="font-display text-xl font-extrabold text-[#F59E0B]">
                           Up to ₹{maxBudget.toLocaleString('en-IN')}

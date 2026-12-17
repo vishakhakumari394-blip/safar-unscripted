@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { GraduationCap, LogOut, Menu, ShieldCheck, X } from 'lucide-react';
+import { LogOut, Menu, ShieldCheck, User, X } from 'lucide-react';
 
 const NAV_LINKS = [
   { id: 'explore-journeys', label: 'Explore 9 Journeys' },
   { id: 'plan-your-trip', label: 'Plan Your Trip' },
-  { id: 'campus-groups', label: 'Campus Groups' },
+  { id: 'campus-groups', label: 'Traveler Groups' },
   { id: 'why-us', label: 'Why Us' },
 ];
 
@@ -47,7 +47,7 @@ export default function Navbar({
       >
         <div className="sticky-nav-inner">
           <div className="heritage-strip" aria-hidden="true" />
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 sm:py-4 lg:px-8">
             {/* Brand Logo + Tagline */}
             <button
               type="button"
@@ -55,12 +55,12 @@ export default function Navbar({
                 setMobileMenuOpen(false);
                 onGoHome();
               }}
-              className="group flex cursor-pointer items-center gap-3 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F59E0B]"
+              className="group flex cursor-pointer items-center gap-3.5 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F59E0B]"
             >
               <img
                 src="/logo.png"
                 alt="Safar Unscripted"
-                className="h-11 w-11 shrink-0 rounded-full border border-white/20 object-cover transition-transform duration-200 group-hover:scale-105"
+                className="h-14 w-14 shrink-0 rounded-full border border-white/20 object-cover transition-transform duration-200 group-hover:scale-105 md:h-16 md:w-16"
               />
               <span className="flex flex-col">
                 <span className="font-display text-lg font-extrabold tracking-tight text-[#FFFBF2] sm:text-xl">
@@ -89,15 +89,15 @@ export default function Navbar({
               ))}
             </nav>
 
-            {/* Desktop Student Auth CTA / User Pill */}
+            {/* Desktop Auth CTA / User Pill */}
             <div className="hidden items-center gap-3 lg:flex">
               {studentUser ? (
                 <div className="flex items-center gap-2 rounded-full border border-[#FFFBF2]/15 bg-[#1F1736]/75 py-1.5 pr-2 pl-3 backdrop-blur-md">
                   <ShieldCheck className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
                   <div className="text-xs leading-tight">
-                    <p className="font-semibold text-[#FFFBF2]">{studentUser.name}</p>
+                    <p className="font-semibold text-[#FFFBF2]">Hi, {studentUser.name}</p>
                     <p className="text-[11px] font-medium text-[#F59E0B]">
-                      {studentUser.college} • Verified
+                      {studentUser.phone || studentUser.email}
                     </p>
                   </div>
                   <button
@@ -116,23 +116,34 @@ export default function Navbar({
                   onClick={onOpenAuthModal}
                   className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#E11D74] px-5 py-2.5 text-sm font-bold text-[#FFFBF2] shadow-md shadow-[#E11D74]/30 transition-all hover:from-[#E11D74] hover:to-[#FACC15] hover:text-[#140E24] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B] active:scale-[0.99]"
                 >
-                  <GraduationCap className="h-4 w-4" aria-hidden="true" />
-                  <span>Student Login / Sign Up</span>
+                  <User className="h-4 w-4" aria-hidden="true" />
+                  <span>Sign In / Join</span>
                 </button>
               )}
             </div>
 
             {/* Mobile Controls */}
             <div className="flex items-center gap-2 lg:hidden">
-              {!studentUser && (
+              {studentUser ? (
+                <div className="flex items-center gap-1.5 rounded-full border border-[#FFFBF2]/15 bg-[#1F1736]/80 px-3 py-1.5 text-xs font-semibold text-[#FFFBF2]">
+                  <span>Hi, {studentUser.name.split(' ')[0]}</span>
+                  <button
+                    type="button"
+                    onClick={onLogout}
+                    aria-label="Sign out"
+                    className="ml-1 cursor-pointer text-[#D8D0E8] hover:text-[#FACC15]"
+                  >
+                    <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              ) : (
                 <button
                   type="button"
                   onClick={onOpenAuthModal}
                   className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#E11D74] px-3.5 py-2 text-xs font-bold text-[#FFFBF2] shadow-sm shadow-[#E11D74]/30 transition-colors hover:from-[#E11D74] hover:to-[#FACC15] hover:text-[#140E24]"
                 >
-                  <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="hidden sm:inline">Student Login / Sign Up</span>
-                  <span className="sm:hidden">Student Login</span>
+                  <User className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Sign In / Join</span>
                 </button>
               )}
               <button
@@ -168,8 +179,8 @@ export default function Navbar({
                 {studentUser ? (
                   <div className="mt-2 flex items-center justify-between rounded-xl border border-[#FFFBF2]/15 bg-[#1F1736] px-3.5 py-2.5">
                     <div>
-                      <p className="text-sm font-semibold text-[#FFFBF2]">{studentUser.name}</p>
-                      <p className="text-xs text-[#F59E0B]">{studentUser.college} • Verified</p>
+                      <p className="text-sm font-semibold text-[#FFFBF2]">Hi, {studentUser.name}</p>
+                      <p className="text-xs text-[#F59E0B]">{studentUser.phone || studentUser.email}</p>
                     </div>
                     <button
                       type="button"
@@ -188,8 +199,8 @@ export default function Navbar({
                     }}
                     className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#E11D74] px-4 py-3 text-sm font-bold text-[#FFFBF2] shadow-md shadow-[#E11D74]/30 transition-colors hover:from-[#E11D74] hover:to-[#FACC15] hover:text-[#140E24]"
                   >
-                    <GraduationCap className="h-4 w-4" aria-hidden="true" />
-                    <span>Student Login / Sign Up</span>
+                    <User className="h-4 w-4" aria-hidden="true" />
+                    <span>Sign In / Join</span>
                   </button>
                 )}
               </div>
