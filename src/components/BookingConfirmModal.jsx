@@ -45,6 +45,7 @@ export default function BookingConfirmModal({
 
     if (isOpen) {
       setFullName(studentUser?.name || '');
+      setPhone(studentUser?.phone || '');
       setSelectedTripId(resolveInitialTripId(bookingSummary));
       setGroupAndMonth('');
       setError('');

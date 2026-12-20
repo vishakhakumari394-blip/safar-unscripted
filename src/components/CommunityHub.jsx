@@ -168,11 +168,20 @@ export default function CommunityHub({
   }, [initialTripId]);
 
   useEffect(() => {
-    if (studentUser?.name && !displayName) {
+    try {
+      const saved = localStorage.getItem(DISPLAY_NAME_KEY);
+      if (saved) return;
+    } catch {
+      // Ignore
+    }
+    if (studentUser?.name) {
       setDisplayName(studentUser.name);
       setNameInput(studentUser.name);
+    } else {
+      setDisplayName('');
+      setNameInput('');
     }
-  }, [studentUser, displayName]);
+  }, [studentUser]);
 
   useEffect(() => {
     const dialog = dialogRef.current;

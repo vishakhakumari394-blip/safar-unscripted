@@ -8,13 +8,12 @@ import HeritageCharacterStage from './components/HeritageCharacterStage';
 import HeroSection from './components/HeroSection';
 import HowItWorksStrip from './components/HowItWorksStrip';
 import Navbar from './components/Navbar';
-import StudentAuthModal, {
-  TRAVELER_STORAGE_KEY,
-} from './components/StudentAuthModal';
+import StudentAuthModal from './components/StudentAuthModal';
 import TripDetailPage from './components/TripDetailPage';
 import TripsCatalog from './components/TripsCatalog';
 import TrustAndCommunitySections from './components/TrustAndCommunitySections';
 import { TRIPS } from './data/tripsData';
+import { supabase } from './lib/supabase';
 
 const INITIAL_FILTERS = {
   destinationId: 'all',
@@ -40,13 +39,17 @@ function getRouteFromLocation() {
   return { view: 'home', tripId: null };
 }
 
-function getStoredTraveler() {
-  try {
-    const raw = localStorage.getItem(TRAVELER_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
+function mapSupabaseUser(user) {
+  if (!user) return null;
+  const meta = user.user_metadata || {};
+  const fallbackName = user.email ? user.email.split('@')[0] : 'Explorer';
+  return {
+    id: user.id,
+    name: meta.full_name || fallbackName,
+    email: user.email || '',
+    phone: meta.phone || '',
+    verified: Boolean(user.email_confirmed_at),
+  };
 }
 
 export default function App() {
@@ -54,7 +57,7 @@ export default function App() {
   const [activeCategory, setActiveCategory] = useState('all');
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [studentUser, setStudentUser] = useState(getStoredTraveler);
+  const [studentUser, setStudentUser] = useState(null);
   const [enquiryTripId, setEnquiryTripId] = useState(null);
   const [communityTripId, setCommunityTripId] = useState(null);
 
@@ -67,6 +70,26 @@ export default function App() {
     return () => {
       window.removeEventListener('popstate', syncFromUrl);
       window.removeEventListener('hashchange', syncFromUrl);
+    };
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (mounted) {
+        setStudentUser(mapSupabaseUser(session?.user || null));
+      }
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setStudentUser(mapSupabaseUser(session?.user || null));
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
     };
   }, []);
 
@@ -147,12 +170,8 @@ export default function App() {
     window.history.pushState({}, '', `/trip/${tripId}`);
   };
 
-  const handleLogout = () => {
-    try {
-      localStorage.removeItem(TRAVELER_STORAGE_KEY);
-    } catch {
-      // Ignore storage removal errors
-    }
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
     setStudentUser(null);
   };
 
@@ -249,10 +268,6 @@ export default function App() {
       <StudentAuthModal
         isOpen={isAuthModalOpen}
         onClose={() => setIsAuthModalOpen(false)}
-        onAuthenticate={(user) => {
-          setStudentUser(user);
-          setIsAuthModalOpen(false);
-        }}
       />
     </div>
   );
