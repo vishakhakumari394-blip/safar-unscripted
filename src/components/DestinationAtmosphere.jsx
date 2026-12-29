@@ -415,7 +415,7 @@ export default function DestinationAtmosphere({ tripId }) {
         <canvas
           ref={canvasRef}
           aria-hidden="true"
-          className="fixed inset-0 z-30 pointer-events-none h-full w-full"
+          className="fixed inset-0 z-[2] pointer-events-none h-full w-full"
         />
       )}
 

@@ -344,22 +344,42 @@ function buildWelcomeMessage(tripId) {
   };
 }
 
-export default function HeritageCharacterStage({ tripId, onOpenEnquiry }) {
+export default function HeritageCharacterStage({
+  tripId,
+  onOpenEnquiry,
+  guidePromptRequest,
+}) {
   const [minimized, setMinimized] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [hopKey, setHopKey] = useState(0);
   const [inputValue, setInputValue] = useState('');
   const [messages, setMessages] = useState(() => [buildWelcomeMessage(tripId)]);
   const messagesEndRef = useRef(null);
+  const inputRef = useRef(null);
 
   const activeTrip = tripId ? TRIPS.find((t) => t.id === tripId) || null : null;
   const config = (tripId && CHARACTER_CONFIG[tripId]) || HOME_CONFIG;
+  const bubbleGreeting = activeTrip
+    ? `Ask me anything about ${activeTrip.title}!`
+    : config.greeting;
 
   useEffect(() => {
     setMinimized(false);
     setHopKey(0);
     setMessages([buildWelcomeMessage(tripId)]);
   }, [tripId]);
+
+  useEffect(() => {
+    if (!guidePromptRequest?.prompt) return;
+    setMinimized(false);
+    setChatOpen(true);
+    setInputValue(guidePromptRequest.prompt);
+    setHopKey((k) => k + 1);
+    const timer = setTimeout(() => {
+      inputRef.current?.focus();
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [guidePromptRequest]);
 
   useEffect(() => {
     if (chatOpen) {
@@ -526,6 +546,7 @@ export default function HeritageCharacterStage({ tripId, onOpenEnquiry }) {
               className="flex shrink-0 items-center gap-2 border-t border-[#FFFBF2]/15 bg-[#140E24]/85 px-3 py-2.5"
             >
               <input
+                ref={inputRef}
                 type="text"
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
@@ -559,7 +580,7 @@ export default function HeritageCharacterStage({ tripId, onOpenEnquiry }) {
             }}
             className={`pointer-events-auto cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-extrabold shadow-lg ${config.badgeStyle}`}
           >
-            {config.greeting}
+            {bubbleGreeting}
           </motion.button>
         ) : (
           <motion.div
@@ -589,9 +610,9 @@ export default function HeritageCharacterStage({ tripId, onOpenEnquiry }) {
               onClick={handleToggleChat}
               animate={{ y: [0, -2, 0] }}
               transition={{ duration: 2.3, repeat: Infinity, ease: 'easeInOut' }}
-              className={`z-20 -mb-2 cursor-pointer rounded-full px-3 py-1 text-[11px] font-extrabold tracking-wide shadow-lg transition hover:scale-105 ${config.badgeStyle}`}
+              className={`z-20 -mb-2 max-w-[220px] cursor-pointer truncate rounded-full px-3 py-1 text-[11px] font-extrabold tracking-wide shadow-lg transition hover:scale-105 ${config.badgeStyle}`}
             >
-              {chatOpen ? 'Close Guide' : config.greeting}
+              {chatOpen ? 'Close Guide' : bubbleGreeting}
             </motion.button>
 
             {/* Existing 3D-Clay Character PNG Animated Directly on Scene */}
@@ -600,7 +621,7 @@ export default function HeritageCharacterStage({ tripId, onOpenEnquiry }) {
               onClick={handleToggleChat}
               whileHover={{ scale: 1.08, y: -6 }}
               whileTap={{ scale: 0.94, y: -14 }}
-              aria-label={`${config.greeting} — ${config.alt}`}
+              aria-label={`${bubbleGreeting} — ${config.alt}`}
               aria-expanded={chatOpen}
               className="relative cursor-pointer focus:outline-none"
             >

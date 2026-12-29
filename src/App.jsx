@@ -60,6 +60,7 @@ export default function App() {
   const [studentUser, setStudentUser] = useState(null);
   const [enquiryTripId, setEnquiryTripId] = useState(null);
   const [communityTripId, setCommunityTripId] = useState(null);
+  const [guidePromptRequest, setGuidePromptRequest] = useState(null);
 
   useEffect(() => {
     const syncFromUrl = () => {
@@ -179,6 +180,10 @@ export default function App() {
     setCommunityTripId(targetTripId || activeTrip?.id || TRIPS[0].id);
   };
 
+  const handleAskGuide = (prompt) => {
+    setGuidePromptRequest({ id: Date.now(), prompt });
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-[#140E24] text-[#FFFBF2]">
       <Navbar
@@ -200,6 +205,7 @@ export default function App() {
               onSelectTrip={handleSelectTrip}
               onOpenEnquiry={(id) => setEnquiryTripId(id || activeTrip.id)}
               onOpenCommunity={handleOpenCommunity}
+              onAskGuide={handleAskGuide}
             />
           </>
         ) : (
@@ -242,6 +248,7 @@ export default function App() {
       <HeritageCharacterStage
         tripId={activeTrip?.id || null}
         onOpenEnquiry={(id) => setEnquiryTripId(id || TRIPS[0].id)}
+        guidePromptRequest={guidePromptRequest}
       />
 
       {/* Privacy-First Community Hub Modal */}

@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
@@ -21,9 +21,11 @@ import {
 } from '../data/tripsData';
 import { getDestinationTheme } from '../data/destinationThemes';
 import { getTripHeritageTheme } from '../data/heritageTheme';
+import { OPTION_DECK_TABS } from '../data/optionDeckConfig';
 import EditorialStampBadge from './EditorialStampBadge';
 import GalleryLightboxModal from './GalleryLightboxModal';
 import ItineraryFlipCarousel from './ItineraryFlipCarousel';
+import MiniCreatureCompanion from './MiniCreatureCompanion';
 import PreTripReadinessModule from './PreTripReadinessModule';
 import RouteProgressionVisualizer from './RouteProgressionVisualizer';
 import SafeImage from './SafeImage';
@@ -32,16 +34,11 @@ import SectionTitle from './SectionTitle';
 import SlideOverDrawer from './SlideOverDrawer';
 import TibetanPrayerFlags from './TibetanPrayerFlags';
 import TripTransparencyModule from './TripTransparencyModule';
+import {
+  DesktopVertical3DRail,
+  MobileVertical3DAccordion,
+} from './Vertical3DOptionDeck';
 import VisualGaugesStrip from './VisualGaugesStrip';
-
-const JUMP_TABS = [
-  { id: 'sec-overview', label: 'Overview' },
-  { id: 'sec-quick-facts', label: 'Trip Pulse' },
-  { id: 'sec-route-itinerary', label: 'Route & Itinerary' },
-  { id: 'sec-transparency', label: 'Transparency' },
-  { id: 'sec-gear-packing', label: 'Gear Vault' },
-  { id: 'sec-readiness', label: 'Meetup' },
-];
 
 function formatMoney(inrAmount, currency) {
   if (currency === 'USD') {
@@ -167,7 +164,9 @@ export default function TripDetailPage({
   onSelectTrip,
   onOpenEnquiry,
   onOpenCommunity,
+  onAskGuide,
 }) {
+  const prefersReducedMotion = useReducedMotion();
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [isGearDrawerOpen, setIsGearDrawerOpen] = useState(false);
@@ -189,17 +188,6 @@ export default function TripDetailPage({
   const heroPhotoScale = useTransform(heroScrollProgress, [0, 1], [1, 1.15]);
   const heroTitleY = useTransform(heroScrollProgress, [0, 1], [0, -70]);
   const heroTitleOpacity = useTransform(heroScrollProgress, [0, 0.85], [1, 0.25]);
-
-  // Animated Polaroid / Scrapbook Collage parallax offsets
-  const overviewRef = useRef(null);
-  const { scrollYProgress: overviewScroll } = useScroll({
-    target: overviewRef,
-    offset: ['start end', 'end start'],
-  });
-  const polaroidY0 = useTransform(overviewScroll, [0, 1], [16, -16]);
-  const polaroidY1 = useTransform(overviewScroll, [0, 1], [-12, 14]);
-  const polaroidY2 = useTransform(overviewScroll, [0, 1], [22, -20]);
-  const polaroidParallax = [polaroidY0, polaroidY1, polaroidY2];
 
   const trustData = TRIP_TRUST_MODULES[trip.id];
   const destTheme = getDestinationTheme(trip.id);
@@ -283,31 +271,191 @@ export default function TripDetailPage({
     });
   };
 
-  useEffect(() => {
-    const sections = JUMP_TABS.map((t) => document.getElementById(t.id)).filter(Boolean);
-    if (sections.length === 0) return;
+  const desktopActiveTab = activeTab || 'sec-overview';
+  const activeTabConfig =
+    OPTION_DECK_TABS.find((t) => t.id === desktopActiveTab) || OPTION_DECK_TABS[0];
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveTab(entry.target.id);
-            break;
-          }
-        }
-      },
-      { rootMargin: '-25% 0px -65% 0px', threshold: 0.05 }
-    );
+  const renderTabPanel = (tabId) => {
+    switch (tabId) {
+      case 'sec-overview':
+        return (
+          <section
+            id="sec-overview"
+            className="rounded-3xl border border-white/20 bg-black/25 p-6 text-[#FFFBF2] shadow-xl backdrop-blur-md sm:p-8"
+          >
+            <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-12">
+              <div className="md:col-span-6">
+                <SectionTitle
+                  eyebrow={`${trip.bestSeason} · ${trip.basecamp}`}
+                  lead="Journey"
+                  accent="Overview"
+                  subtitle={`${trip.scopeLabel}: ${trip.scopeValue}`}
+                />
 
-    sections.forEach((sec) => observer.observe(sec));
-    return () => observer.disconnect();
-  }, [trip.id]);
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {trip.highlights.slice(0, 4).map((hl) => (
+                    <span
+                      key={hl}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/25 px-3.5 py-1.5 text-xs font-bold text-[#FACC15] backdrop-blur-md"
+                    >
+                      <Check className="h-3.5 w-3.5 text-[#FACC15]" aria-hidden="true" />
+                      {hl}
+                    </span>
+                  ))}
+                </div>
+              </div>
 
-  const handleJumpTo = (sectionId) => {
-    setActiveTab(sectionId);
-    const el = document.getElementById(sectionId);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              {/* Animated Polaroid / Scrapbook Collage (3D Hover Fan + Spring Float) */}
+              <div className="group relative flex h-64 items-center justify-center perspective-1000 md:col-span-6">
+                {trip.gallery.slice(0, 3).map((imgUrl, idx) => {
+                  const rotateClass =
+                    idx === 0
+                      ? '-rotate-7 -translate-x-10 group-hover:-rotate-12 group-hover:-translate-x-14'
+                      : idx === 1
+                        ? 'rotate-2 z-10 group-hover:scale-105'
+                        : 'rotate-8 translate-x-10 group-hover:rotate-14 group-hover:translate-x-14';
+                  const captions = ['Scenic Frame', trip.title, trip.duration];
+                  return (
+                    <motion.button
+                      key={imgUrl}
+                      type="button"
+                      initial={
+                        prefersReducedMotion
+                          ? { opacity: 1 }
+                          : { opacity: 0, y: 18, scale: 0.94 }
+                      }
+                      animate={{ opacity: 1, y: idx === 1 ? -4 : 6, scale: 1 }}
+                      whileHover={
+                        prefersReducedMotion
+                          ? undefined
+                          : { y: -8, scale: 1.06, zIndex: 25 }
+                      }
+                      transition={{
+                        delay: idx * 0.08,
+                        type: 'spring',
+                        stiffness: 240,
+                        damping: 20,
+                      }}
+                      onClick={() => {
+                        setActiveImageIndex(idx);
+                        setIsLightboxOpen(true);
+                      }}
+                      aria-label={`Open ${trip.title} scrapbook photo ${idx + 1}`}
+                      className={`absolute w-36 cursor-pointer rounded-lg border border-[#F59E0B]/35 bg-[#FFFBF2] p-2 pb-5 text-left shadow-2xl transition-all duration-500 ${rotateClass}`}
+                    >
+                      {/* Champagne Gold Washi Tape Accent */}
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-2.5 left-1/2 h-3.5 w-11 -translate-x-1/2 -rotate-3 rounded-xs bg-[#F59E0B]/80 shadow-xs"
+                      />
+                      <div className="h-32 w-full overflow-hidden rounded-sm bg-[#140E24]">
+                        <SafeImage
+                          src={imgUrl}
+                          alt={`${trip.title} scrapbook ${idx + 1}`}
+                          width="320"
+                          height="320"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                      <span className="font-accent-italic mt-1.5 block truncate text-center text-[10px] font-bold text-[#140E24]">
+                        {captions[idx]}
+                      </span>
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        );
+
+      case 'sec-quick-facts':
+        return <VisualGaugesStrip trip={trip} trustData={trustData} />;
+
+      case 'sec-route-itinerary':
+        return (
+          <div id="sec-route-itinerary" className="space-y-6">
+            <RouteProgressionVisualizer progression={trip.routeProgression} />
+            <ItineraryFlipCarousel trip={trip} />
+          </div>
+        );
+
+      case 'sec-transparency':
+        return (
+          <TripTransparencyModule
+            trip={trip}
+            trustData={trustData}
+            currency={currency}
+          />
+        );
+
+      case 'sec-gear-packing':
+        return (
+          <section
+            id="sec-gear-packing"
+            className="relative overflow-hidden rounded-3xl border border-white/20 bg-black/25 p-6 text-[#FFFBF2] shadow-xl backdrop-blur-md sm:p-8"
+          >
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <SectionTitle
+                eyebrow={
+                  trustData.gearCatalogKey === 'high-altitude'
+                    ? 'High-Altitude Rentals'
+                    : 'Essential Gear'
+                }
+                lead="Gear"
+                accent="Vault"
+                subtitle="Rent verified equipment at zero markup."
+              />
+
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.96 }}
+                onClick={() => setIsGearDrawerOpen(true)}
+                className={`inline-flex shrink-0 cursor-pointer items-center gap-2 self-start rounded-full bg-gradient-to-r px-5 py-2.5 text-xs font-extrabold shadow-md transition hover:brightness-110 sm:self-auto ${heritageTheme.ctaGradient} ${heritageTheme.ctaText}`}
+              >
+                <span>Configure Gear &amp; Packing</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </motion.button>
+            </div>
+
+            <div className="mt-6 grid grid-cols-3 gap-3 sm:gap-4">
+              <div className="rounded-2xl border border-white/20 bg-black/25 p-4 text-center shadow-xl backdrop-blur-md">
+                <Backpack className="mx-auto h-5 w-5 text-[#FACC15]" aria-hidden="true" />
+                <p className="font-display mt-2 text-2xl font-extrabold text-[#FFFBF2]">
+                  {selectedRentalItems.length}
+                </p>
+                <p className="text-[11px] font-bold text-[#FACC15] uppercase">Gear Rented</p>
+              </div>
+
+              <div className="rounded-2xl border border-white/20 bg-black/25 p-4 text-center shadow-xl backdrop-blur-md">
+                <ShieldCheck className="mx-auto h-5 w-5 text-[#FACC15]" aria-hidden="true" />
+                <p className="font-display mt-2 text-2xl font-extrabold text-[#FFFBF2]">
+                  {formatMoney(tableRentalPerPerson, currency)}
+                </p>
+                <p className="text-[11px] font-bold text-[#FACC15] uppercase">Rental / Person</p>
+              </div>
+
+              <div className="rounded-2xl border border-white/20 bg-black/25 p-4 text-center shadow-xl backdrop-blur-md">
+                <Check className="mx-auto h-5 w-5 text-[#FACC15]" aria-hidden="true" />
+                <p className="font-display mt-2 text-2xl font-extrabold text-[#FFFBF2]">
+                  {checkedGear.size}/{trip.packingChecklist.length}
+                </p>
+                <p className="text-[11px] font-bold text-[#FACC15] uppercase">Packed</p>
+              </div>
+            </div>
+          </section>
+        );
+
+      case 'sec-readiness':
+        return (
+          <PreTripReadinessModule
+            trip={trip}
+            trustData={trustData}
+            onOpenCommunity={onOpenCommunity}
+          />
+        );
+
+      default:
+        return null;
     }
   };
 
@@ -483,194 +631,85 @@ export default function TripDetailPage({
         </motion.div>
       </section>
 
-      {/* Main Two-Column Body */}
+      {/* Main Three-Part Body (Left Vertical 3D Rail + Center 3D Stage / Mobile Accordion + Right Sticky Calculator) */}
       <div className="relative z-10 mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-start gap-8 lg:flex-row">
-          {/* LEFT COLUMN (68%) */}
-          <div className="w-full space-y-10 lg:w-[68%]">
-            {/* Sticky Horizontal Jump Tabs */}
-            <div className="sticky top-[73px] z-35 -mx-2 rounded-2xl border border-white/20 bg-black/25 px-3 py-2 shadow-xl backdrop-blur-md sm:mx-0">
-              <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
-                {JUMP_TABS.map((tab) => {
-                  const isActive = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => handleJumpTo(tab.id)}
-                      className={`shrink-0 cursor-pointer rounded-xl px-3.5 py-2 text-xs font-bold transition-colors ${
-                        isActive
-                          ? `bg-gradient-to-r shadow-md ${heritageTheme.ctaGradient} ${heritageTheme.ctaText}`
-                          : 'text-[#FFFBF2]/85 hover:bg-black/25 hover:text-[#FFFBF2]'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* 1. SPLIT MAGAZINE OVERVIEW + ANIMATED POLAROID SCRAPBOOK COLLAGE */}
-            <section
-              id="sec-overview"
-              ref={overviewRef}
-              className="scroll-mt-36 rounded-3xl border border-white/20 bg-black/25 p-6 text-[#FFFBF2] shadow-xl backdrop-blur-md sm:p-8"
-            >
-              <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-12">
-                <div className="md:col-span-6">
-                  <SectionTitle
-                    eyebrow={`${trip.bestSeason} · ${trip.basecamp}`}
-                    lead="Journey"
-                    accent="Overview"
-                    subtitle={`${trip.scopeLabel}: ${trip.scopeValue}`}
-                  />
-
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {trip.highlights.slice(0, 4).map((hl) => (
-                      <span
-                        key={hl}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/25 px-3.5 py-1.5 text-xs font-bold text-[#FACC15] backdrop-blur-md"
-                      >
-                        <Check className="h-3.5 w-3.5 text-[#FACC15]" aria-hidden="true" />
-                        {hl}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Animated Polaroid / Scrapbook Collage (Multi-Speed Parallax + Hover Fan) */}
-                <div className="group relative flex h-64 items-center justify-center md:col-span-6">
-                  {trip.gallery.slice(0, 3).map((imgUrl, idx) => {
-                    const rotateClass =
-                      idx === 0
-                        ? '-rotate-7 -translate-x-10 group-hover:-rotate-12 group-hover:-translate-x-14'
-                        : idx === 1
-                          ? 'rotate-2 z-10 group-hover:scale-105'
-                          : 'rotate-8 translate-x-10 group-hover:rotate-14 group-hover:translate-x-14';
-                    const captions = ['Scenic Frame', trip.title, trip.duration];
-                    return (
-                      <motion.button
-                        key={imgUrl}
-                        type="button"
-                        style={{ y: polaroidParallax[idx] }}
-                        onClick={() => {
-                          setActiveImageIndex(idx);
-                          setIsLightboxOpen(true);
-                        }}
-                        aria-label={`Open ${trip.title} scrapbook photo ${idx + 1}`}
-                        className={`absolute w-36 cursor-pointer rounded-lg border border-[#F59E0B]/35 bg-[#FFFBF2] p-2 pb-5 text-left shadow-2xl transition-all duration-500 ${rotateClass}`}
-                      >
-                        {/* Champagne Gold Washi Tape Accent */}
-                        <span
-                          aria-hidden="true"
-                          className="absolute -top-2.5 left-1/2 h-3.5 w-11 -translate-x-1/2 -rotate-3 rounded-xs bg-[#F59E0B]/80 shadow-xs"
-                        />
-                        <div className="h-32 w-full overflow-hidden rounded-sm bg-[#140E24]">
-                          <SafeImage
-                            src={imgUrl}
-                            alt={`${trip.title} scrapbook ${idx + 1}`}
-                            width="320"
-                            height="320"
-                            className="h-full w-full object-cover"
-                          />
-                        </div>
-                        <span className="font-accent-italic mt-1.5 block truncate text-center text-[10px] font-bold text-[#140E24]">
-                          {captions[idx]}
-                        </span>
-                      </motion.button>
-                    );
-                  })}
-                </div>
-              </div>
-            </section>
-
-            {/* 2. FOUR ANIMATED SVG VISUAL GAUGES + 4-TAB ESSENTIALS BAR */}
-            <VisualGaugesStrip
-              trip={trip}
-              trustData={trustData}
-            />
-
-            {/* 3. ROUTE ELEVATION RIDGE & 3D FLIP-CARDS ITINERARY CAROUSEL */}
-            <div id="sec-route-itinerary" className="scroll-mt-36 space-y-6">
-              <RouteProgressionVisualizer progression={trip.routeProgression} />
-              <ItineraryFlipCarousel trip={trip} />
-            </div>
-
-            {/* 4. DRAWER-BACKED TRANSPARENCY VAULT */}
-            <TripTransparencyModule
-              trip={trip}
-              trustData={trustData}
-              currency={currency}
-            />
-
-            {/* 5. GEAR VAULT SUMMARY CARD */}
-            <section
-              id="sec-gear-packing"
-              className="relative scroll-mt-36 overflow-hidden rounded-3xl border border-white/20 bg-black/25 p-6 text-[#FFFBF2] shadow-xl backdrop-blur-md sm:p-8"
-            >
-              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-                <SectionTitle
-                  eyebrow={
-                    trustData.gearCatalogKey === 'high-altitude'
-                      ? 'High-Altitude Rentals'
-                      : 'Essential Gear'
-                  }
-                  lead="Gear"
-                  accent="Vault"
-                  subtitle="Rent verified equipment at zero markup."
-                />
-
-                <motion.button
-                  type="button"
-                  whileTap={{ scale: 0.96 }}
-                  onClick={() => setIsGearDrawerOpen(true)}
-                  className={`inline-flex shrink-0 cursor-pointer items-center gap-2 self-start rounded-full bg-gradient-to-r px-5 py-2.5 text-xs font-extrabold shadow-md transition hover:brightness-110 sm:self-auto ${heritageTheme.ctaGradient} ${heritageTheme.ctaText}`}
-                >
-                  <span>Configure Gear &amp; Packing</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </motion.button>
-              </div>
-
-              <div className="mt-6 grid grid-cols-3 gap-3 sm:gap-4">
-                <div className="rounded-2xl border border-white/20 bg-black/25 p-4 text-center shadow-xl backdrop-blur-md">
-                  <Backpack className="mx-auto h-5 w-5 text-[#FACC15]" aria-hidden="true" />
-                  <p className="font-display mt-2 text-2xl font-extrabold text-[#FFFBF2]">
-                    {selectedRentalItems.length}
-                  </p>
-                  <p className="text-[11px] font-bold text-[#FACC15] uppercase">Gear Rented</p>
-                </div>
-
-                <div className="rounded-2xl border border-white/20 bg-black/25 p-4 text-center shadow-xl backdrop-blur-md">
-                  <ShieldCheck className="mx-auto h-5 w-5 text-[#FACC15]" aria-hidden="true" />
-                  <p className="font-display mt-2 text-2xl font-extrabold text-[#FFFBF2]">
-                    {formatMoney(tableRentalPerPerson, currency)}
-                  </p>
-                  <p className="text-[11px] font-bold text-[#FACC15] uppercase">Rental / Person</p>
-                </div>
-
-                <div className="rounded-2xl border border-white/20 bg-black/25 p-4 text-center shadow-xl backdrop-blur-md">
-                  <Check className="mx-auto h-5 w-5 text-[#FACC15]" aria-hidden="true" />
-                  <p className="font-display mt-2 text-2xl font-extrabold text-[#FFFBF2]">
-                    {checkedGear.size}/{trip.packingChecklist.length}
-                  </p>
-                  <p className="text-[11px] font-bold text-[#FACC15] uppercase">Packed</p>
-                </div>
-              </div>
-            </section>
-
-            {/* 6. PRIVACY-FIRST COMMUNITY HUB & READINESS CHECK */}
-            <PreTripReadinessModule
-              trip={trip}
-              trustData={trustData}
-              onOpenCommunity={onOpenCommunity}
+        <div className="flex flex-col items-start gap-6 lg:flex-row">
+          {/* LEFT RAIL (Desktop lg+) */}
+          <div className="w-full lg:sticky lg:top-24 lg:w-[245px] lg:shrink-0">
+            <DesktopVertical3DRail
+              activeTab={desktopActiveTab}
+              onSelectTab={(tabId) => setActiveTab(tabId)}
+              tripId={trip.id}
+              tripTitle={trip.title}
+              onAskGuide={onAskGuide}
             />
           </div>
 
-          {/* RIGHT COLUMN (32%) — Airy Translucent Glass Sticky Booking Calculator */}
+          {/* CENTER STAGE: Mobile 3D Expandable Accordion + Desktop 3D Depth Content Panel */}
+          <div className="w-full min-w-0 flex-1">
+            {/* Mobile & Tablet (< lg) Vertical 3D Expandable Accordion Stack */}
+            <MobileVertical3DAccordion
+              activeTab={activeTab}
+              onSelectTab={(nextTab) => setActiveTab(nextTab)}
+              tripId={trip.id}
+              tripTitle={trip.title}
+              onAskGuide={onAskGuide}
+              renderPanel={renderTabPanel}
+            />
+
+            {/* Desktop (lg+) 3D Depth & Flip Stage */}
+            <div className="hidden min-w-0 space-y-4 perspective-1400 lg:block">
+              {/* Top Active Module Header + Perched Mini 3D Creature */}
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/20 bg-black/25 px-4 py-2.5 shadow-lg backdrop-blur-md">
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className={`inline-flex h-2.5 w-2.5 rounded-full bg-gradient-to-r ${heritageTheme.ctaGradient}`}
+                    aria-hidden="true"
+                  />
+                  <span className="text-[11px] font-bold tracking-[0.16em] text-[#FACC15] uppercase">
+                    Active View
+                  </span>
+                  <span className="text-sm font-extrabold text-[#FFFBF2]">
+                    {activeTabConfig.label}
+                  </span>
+                </div>
+
+                <MiniCreatureCompanion
+                  tripId={trip.id}
+                  tripTitle={trip.title}
+                  tabConfig={activeTabConfig}
+                  variant="banner"
+                  onAskGuide={onAskGuide}
+                />
+              </div>
+
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`${trip.id}-${desktopActiveTab}`}
+                  initial={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, rotateY: 8, scale: 0.97, y: 10 }
+                  }
+                  animate={{ opacity: 1, rotateY: 0, scale: 1, y: 0 }}
+                  exit={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, rotateY: -8, scale: 0.97, y: -10 }
+                  }
+                  transition={{ duration: prefersReducedMotion ? 0.15 : 0.34, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ transformStyle: 'preserve-3d' }}
+                >
+                  {renderTabPanel(desktopActiveTab)}
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
+
+          {/* RIGHT COLUMN — Airy Translucent Glass Sticky Booking Calculator */}
           <aside
             id="booking-calculator-card"
-            className="w-full scroll-mt-24 lg:sticky lg:top-24 lg:w-[32%]"
+            className="w-full scroll-mt-24 lg:sticky lg:top-24 lg:w-[325px] lg:shrink-0 xl:w-[350px]"
           >
             <div className="overflow-hidden rounded-3xl border border-white/20 bg-black/25 text-[#FFFBF2] shadow-xl backdrop-blur-md">
               <div

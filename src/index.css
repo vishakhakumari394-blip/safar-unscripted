@@ -207,9 +207,13 @@ dialog.safar-drawer:modal {
   animation-duration: 18s;
 }
 
-/* 3D card flip helpers */
+/* 3D card flip & Vertical 3D Option Deck helpers */
 .perspective-1000 {
   perspective: 1100px;
+}
+
+.perspective-1400 {
+  perspective: 1400px;
 }
 
 .preserve-3d {
@@ -225,6 +229,30 @@ dialog.safar-drawer:modal {
   transform: rotateY(180deg);
 }
 
+/* Soften 3D motion & continuous animations for reduced-motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    scroll-behavior: auto;
+  }
+
+  .animate-ken-burns,
+  .marquee-track {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .preserve-3d {
+    transform-style: flat !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.08s !important;
+  }
+}
+
 /* Hide scrollbars cleanly */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -234,3 +262,4 @@ dialog.safar-drawer:modal {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
