@@ -45,10 +45,10 @@ function mapSupabaseUser(user) {
   const fallbackName = user.email ? user.email.split('@')[0] : 'Explorer';
   return {
     id: user.id,
-    name: meta.full_name || fallbackName,
+    name: meta.full_name || meta.name || fallbackName,
     email: user.email || '',
     phone: meta.phone || '',
-    verified: Boolean(user.email_confirmed_at),
+    verified: Boolean(user.email_confirmed_at || meta.email_verified),
   };
 }
 

@@ -16,6 +16,29 @@ import { supabase } from '../lib/supabase';
 
 const INDIAN_PHONE_REGEX = /^[6-9]\d{9}$/;
 
+function GoogleIcon() {
+  return (
+    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+      />
+    </svg>
+  );
+}
+
 function formatAuthErrorMessage(err) {
   const raw = (err?.message || '').trim();
   const lower = raw.toLowerCase();
@@ -27,7 +50,7 @@ function formatAuthErrorMessage(err) {
     return 'Incorrect email or password, or no account exists with this email.';
   }
   if (lower.includes('user already registered')) {
-    return 'An account with this email already exists. Switch to the Log In tab.';
+    return 'An account with this email already exists. Try logging in instead.';
   }
   if (lower.includes('rate limit')) {
     return 'Too many attempts. Please wait a minute and try again.';
@@ -47,8 +70,10 @@ export default function StudentAuthModal({ isOpen, onClose }) {
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [pendingVerificationEmail, setPendingVerificationEmail] = useState('');
   const [resendMessage, setResendMessage] = useState('');
+  const [resendError, setResendError] = useState('');
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -58,6 +83,8 @@ export default function StudentAuthModal({ isOpen, onClose }) {
       setFieldErrors({});
       setFormError('');
       setResendMessage('');
+      setResendError('');
+      setIsGoogleLoading(false);
       dialog.showModal();
     } else if (!isOpen && dialog.open) {
       dialog.close();
@@ -114,12 +141,40 @@ export default function StudentAuthModal({ isOpen, onClose }) {
     setFieldErrors({});
     setFormError('');
     setResendMessage('');
+    setResendError('');
     setPendingVerificationEmail('');
+  };
+
+  const handleGoogleSignIn = async () => {
+    setFormError('');
+    setResendError('');
+    setResendMessage('');
+    setIsGoogleLoading(true);
+
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin,
+        },
+      });
+
+      if (error) {
+        console.error('Supabase Google OAuth error:', error);
+        setFormError(error.message || 'Could not start Google sign-in.');
+        setIsGoogleLoading(false);
+      }
+    } catch (err) {
+      console.error('Supabase Google OAuth exception:', err);
+      setFormError(err?.message || 'Network error while connecting to Google.');
+      setIsGoogleLoading(false);
+    }
   };
 
   const handleSignUp = async (e) => {
     e.preventDefault();
     setFormError('');
+    setResendError('');
     setResendMessage('');
     const errors = {};
 
@@ -161,17 +216,15 @@ export default function StudentAuthModal({ isOpen, onClose }) {
         },
       });
 
+      console.log('Supabase signUp response:', { data, error });
+
       if (error) {
-        setFormError(formatAuthErrorMessage(error));
+        setFormError(error.message || 'Sign up failed. Please try again.');
         return;
       }
 
-      if (
-        data?.user &&
-        Array.isArray(data.user.identities) &&
-        data.user.identities.length === 0
-      ) {
-        setFormError('An account with this email already exists. Switch to Log In.');
+      if (data?.user?.identities?.length === 0) {
+        setFormError('An account with this email already exists. Try logging in instead.');
         return;
       }
 
@@ -181,8 +234,9 @@ export default function StudentAuthModal({ isOpen, onClose }) {
       }
 
       setPendingVerificationEmail(trimmedEmail);
-    } catch {
-      setFormError('Network error while creating account. Please try again.');
+    } catch (err) {
+      console.error('Supabase signUp exception:', err);
+      setFormError(err?.message || 'Network error while creating account. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -191,6 +245,7 @@ export default function StudentAuthModal({ isOpen, onClose }) {
   const handleLogIn = async (e) => {
     e.preventDefault();
     setFormError('');
+    setResendError('');
     setResendMessage('');
     const errors = {};
 
@@ -222,8 +277,8 @@ export default function StudentAuthModal({ isOpen, onClose }) {
       }
 
       dialogRef.current?.close();
-    } catch {
-      setFormError('Network error while logging in. Please try again.');
+    } catch (err) {
+      setFormError(err?.message || 'Network error while logging in. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -232,14 +287,18 @@ export default function StudentAuthModal({ isOpen, onClose }) {
   const handleResendVerification = async () => {
     const targetEmail = (pendingVerificationEmail || email).trim();
     if (!targetEmail) return;
+    setResendError('');
     setResendMessage('');
+
     const { error } = await supabase.auth.resend({
       type: 'signup',
       email: targetEmail,
       options: { emailRedirectTo: window.location.origin },
     });
+
     if (error) {
-      setResendMessage(formatAuthErrorMessage(error));
+      console.error('Supabase resend verification error:', error);
+      setResendError(error.message || 'Could not resend verification email.');
     } else {
       setResendMessage(`Verification link re-sent to ${targetEmail}. Check Inbox & Spam.`);
     }
@@ -332,6 +391,13 @@ export default function StudentAuthModal({ isOpen, onClose }) {
               </p>
             </div>
 
+            {resendError && (
+              <div className="flex items-start gap-2 rounded-xl border border-[#E11D74]/45 bg-[#E11D74]/15 px-3.5 py-2.5 text-left text-xs font-medium text-[#FFFBF2]">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#FACC15]" aria-hidden="true" />
+                <span>{resendError}</span>
+              </div>
+            )}
+
             {resendMessage && (
               <p className="rounded-xl border border-[#14B8A6]/40 bg-[#14B8A6]/15 px-3 py-2 text-xs font-medium text-[#14B8A6]">
                 {resendMessage}
@@ -355,275 +421,314 @@ export default function StudentAuthModal({ isOpen, onClose }) {
               </button>
             </div>
           </div>
-        ) : mode === 'signup' ? (
-          /* Sign Up Form */
-          <form onSubmit={handleSignUp} noValidate className="space-y-4 p-6">
-            <div>
-              <label
-                htmlFor="signup-name"
-                className="mb-1.5 block text-xs font-semibold text-[#D8D0E8]"
-              >
-                Full Name <span className="text-[#E11D74]">*</span>
-              </label>
-              <div className="relative">
-                <User
-                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#F59E0B]"
-                  aria-hidden="true"
-                />
-                <input
-                  id="signup-name"
-                  type="text"
-                  autoFocus
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="e.g., Ananya Verma"
-                  className="w-full rounded-xl border border-[#FFFBF2]/15 bg-[#140E24]/80 py-2.5 pr-3.5 pl-10 text-sm text-[#FFFBF2] placeholder:text-[#D8D0E8]/60 focus:border-[#F59E0B] focus:outline-none"
-                />
-              </div>
-              {fieldErrors.fullName && (
-                <p className="mt-1 text-[11px] font-semibold text-[#FACC15]">
-                  {fieldErrors.fullName}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label
-                htmlFor="signup-phone"
-                className="mb-1.5 block text-xs font-semibold text-[#D8D0E8]"
-              >
-                Phone Number (10-digit Indian mobile) <span className="text-[#E11D74]">*</span>
-              </label>
-              <div className="relative">
-                <Phone
-                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#14B8A6]"
-                  aria-hidden="true"
-                />
-                <input
-                  id="signup-phone"
-                  type="tel"
-                  inputMode="numeric"
-                  maxLength={10}
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value.replace(/[^\d]/g, ''))}
-                  placeholder="e.g., 9876543210"
-                  className="w-full rounded-xl border border-[#FFFBF2]/15 bg-[#140E24]/80 py-2.5 pr-3.5 pl-10 text-sm text-[#FFFBF2] placeholder:text-[#D8D0E8]/60 focus:border-[#F59E0B] focus:outline-none"
-                />
-              </div>
-              {fieldErrors.phone && (
-                <p className="mt-1 text-[11px] font-semibold text-[#FACC15]">
-                  {fieldErrors.phone}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label
-                htmlFor="signup-email"
-                className="mb-1.5 block text-xs font-semibold text-[#D8D0E8]"
-              >
-                Email Address <span className="text-[#E11D74]">*</span>
-              </label>
-              <div className="relative">
-                <Mail
-                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#F59E0B]"
-                  aria-hidden="true"
-                />
-                <input
-                  id="signup-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="w-full rounded-xl border border-[#FFFBF2]/15 bg-[#140E24]/80 py-2.5 pr-3.5 pl-10 text-sm text-[#FFFBF2] placeholder:text-[#D8D0E8]/60 focus:border-[#F59E0B] focus:outline-none"
-                />
-              </div>
-              {fieldErrors.email && (
-                <p className="mt-1 text-[11px] font-semibold text-[#FACC15]">
-                  {fieldErrors.email}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label
-                htmlFor="signup-password"
-                className="mb-1.5 block text-xs font-semibold text-[#D8D0E8]"
-              >
-                Password (min 6 characters) <span className="text-[#E11D74]">*</span>
-              </label>
-              <div className="relative">
-                <Lock
-                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#F59E0B]"
-                  aria-hidden="true"
-                />
-                <input
-                  id="signup-password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Minimum 6 characters"
-                  className="w-full rounded-xl border border-[#FFFBF2]/15 bg-[#140E24]/80 py-2.5 pr-10 pl-10 text-sm text-[#FFFBF2] placeholder:text-[#D8D0E8]/60 focus:border-[#F59E0B] focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-[#D8D0E8] hover:text-[#FFFBF2]"
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" aria-hidden="true" />
-                  ) : (
-                    <Eye className="h-4 w-4" aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-              {fieldErrors.password && (
-                <p className="mt-1 text-[11px] font-semibold text-[#FACC15]">
-                  {fieldErrors.password}
-                </p>
-              )}
-            </div>
-
-            {formError && (
-              <div className="flex items-start gap-2 rounded-xl border border-[#E11D74]/45 bg-[#E11D74]/15 px-3.5 py-2.5 text-xs font-medium text-[#FFFBF2]">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#FACC15]" aria-hidden="true" />
-                <span>{formError}</span>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#E11D74] px-4 py-3 text-sm font-bold text-[#FFFBF2] shadow-md transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  <span>Creating Account...</span>
-                </>
-              ) : (
-                <>
-                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                  <span>Create Account</span>
-                </>
-              )}
-            </button>
-          </form>
         ) : (
-          /* Log In Form */
-          <form onSubmit={handleLogIn} noValidate className="space-y-4 p-6">
-            <div>
-              <label
-                htmlFor="login-email"
-                className="mb-1.5 block text-xs font-semibold text-[#D8D0E8]"
-              >
-                Email Address <span className="text-[#E11D74]">*</span>
-              </label>
-              <div className="relative">
-                <Mail
-                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#F59E0B]"
-                  aria-hidden="true"
-                />
-                <input
-                  id="login-email"
-                  type="email"
-                  autoFocus
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="w-full rounded-xl border border-[#FFFBF2]/15 bg-[#140E24]/80 py-2.5 pr-3.5 pl-10 text-sm text-[#FFFBF2] placeholder:text-[#D8D0E8]/60 focus:border-[#F59E0B] focus:outline-none"
-                />
-              </div>
-              {fieldErrors.email && (
-                <p className="mt-1 text-[11px] font-semibold text-[#FACC15]">
-                  {fieldErrors.email}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label
-                htmlFor="login-password"
-                className="mb-1.5 block text-xs font-semibold text-[#D8D0E8]"
-              >
-                Password <span className="text-[#E11D74]">*</span>
-              </label>
-              <div className="relative">
-                <Lock
-                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#F59E0B]"
-                  aria-hidden="true"
-                />
-                <input
-                  id="login-password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Your password"
-                  className="w-full rounded-xl border border-[#FFFBF2]/15 bg-[#140E24]/80 py-2.5 pr-10 pl-10 text-sm text-[#FFFBF2] placeholder:text-[#D8D0E8]/60 focus:border-[#F59E0B] focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-[#D8D0E8] hover:text-[#FFFBF2]"
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" aria-hidden="true" />
-                  ) : (
-                    <Eye className="h-4 w-4" aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-              {fieldErrors.password && (
-                <p className="mt-1 text-[11px] font-semibold text-[#FACC15]">
-                  {fieldErrors.password}
-                </p>
-              )}
-            </div>
-
-            {formError && (
-              <div className="space-y-2 rounded-xl border border-[#E11D74]/45 bg-[#E11D74]/15 px-3.5 py-2.5 text-xs font-medium text-[#FFFBF2]">
-                <div className="flex items-start gap-2">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#FACC15]" aria-hidden="true" />
-                  <span>{formError}</span>
-                </div>
-                {showResendButton && (
-                  <button
-                    type="button"
-                    onClick={handleResendVerification}
-                    className="cursor-pointer text-[11px] font-bold text-[#FACC15] underline hover:text-[#FFFBF2]"
-                  >
-                    Resend verification email
-                  </button>
-                )}
-              </div>
-            )}
-
-            {resendMessage && (
-              <p className="rounded-xl border border-[#14B8A6]/40 bg-[#14B8A6]/15 px-3 py-2 text-xs font-medium text-[#14B8A6]">
-                {resendMessage}
-              </p>
-            )}
-
+          <div className="p-6">
+            {/* Prominent Continue with Google CTA */}
             <button
-              type="submit"
-              disabled={isSubmitting}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#E11D74] px-4 py-3 text-sm font-bold text-[#FFFBF2] shadow-md transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
+              type="button"
+              onClick={handleGoogleSignIn}
+              disabled={isSubmitting || isGoogleLoading}
+              className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-[#FFFBF2]/25 bg-[#FFFBF2] px-4 py-3 text-sm font-bold text-[#140E24] shadow-md transition-all hover:bg-white disabled:cursor-not-allowed disabled:opacity-70"
             >
-              {isSubmitting ? (
+              {isGoogleLoading ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  <span>Signing In...</span>
+                  <Loader2 className="h-4 w-4 animate-spin text-[#140E24]" aria-hidden="true" />
+                  <span>Connecting to Google...</span>
                 </>
               ) : (
                 <>
-                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                  <span>Log In</span>
+                  <GoogleIcon />
+                  <span>Continue with Google</span>
                 </>
               )}
             </button>
-          </form>
+
+            <div className="my-4 flex items-center gap-3" aria-hidden="true">
+              <div className="h-px flex-1 bg-[#FFFBF2]/15" />
+              <span className="text-[11px] font-semibold tracking-wider text-[#D8D0E8] uppercase">
+                or
+              </span>
+              <div className="h-px flex-1 bg-[#FFFBF2]/15" />
+            </div>
+
+            {mode === 'signup' ? (
+              /* Sign Up Form */
+              <form onSubmit={handleSignUp} noValidate className="space-y-4">
+                <div>
+                  <label
+                    htmlFor="signup-name"
+                    className="mb-1.5 block text-xs font-semibold text-[#D8D0E8]"
+                  >
+                    Full Name <span className="text-[#E11D74]">*</span>
+                  </label>
+                  <div className="relative">
+                    <User
+                      className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#F59E0B]"
+                      aria-hidden="true"
+                    />
+                    <input
+                      id="signup-name"
+                      type="text"
+                      autoFocus
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="e.g., Ananya Verma"
+                      className="w-full rounded-xl border border-[#FFFBF2]/15 bg-[#140E24]/80 py-2.5 pr-3.5 pl-10 text-sm text-[#FFFBF2] placeholder:text-[#D8D0E8]/60 focus:border-[#F59E0B] focus:outline-none"
+                    />
+                  </div>
+                  {fieldErrors.fullName && (
+                    <p className="mt-1 text-[11px] font-semibold text-[#FACC15]">
+                      {fieldErrors.fullName}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="signup-phone"
+                    className="mb-1.5 block text-xs font-semibold text-[#D8D0E8]"
+                  >
+                    Phone Number (10-digit Indian mobile) <span className="text-[#E11D74]">*</span>
+                  </label>
+                  <div className="relative">
+                    <Phone
+                      className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#14B8A6]"
+                      aria-hidden="true"
+                    />
+                    <input
+                      id="signup-phone"
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value.replace(/[^\d]/g, ''))}
+                      placeholder="e.g., 9876543210"
+                      className="w-full rounded-xl border border-[#FFFBF2]/15 bg-[#140E24]/80 py-2.5 pr-3.5 pl-10 text-sm text-[#FFFBF2] placeholder:text-[#D8D0E8]/60 focus:border-[#F59E0B] focus:outline-none"
+                    />
+                  </div>
+                  {fieldErrors.phone && (
+                    <p className="mt-1 text-[11px] font-semibold text-[#FACC15]">
+                      {fieldErrors.phone}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="signup-email"
+                    className="mb-1.5 block text-xs font-semibold text-[#D8D0E8]"
+                  >
+                    Email Address <span className="text-[#E11D74]">*</span>
+                  </label>
+                  <div className="relative">
+                    <Mail
+                      className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#F59E0B]"
+                      aria-hidden="true"
+                    />
+                    <input
+                      id="signup-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="w-full rounded-xl border border-[#FFFBF2]/15 bg-[#140E24]/80 py-2.5 pr-3.5 pl-10 text-sm text-[#FFFBF2] placeholder:text-[#D8D0E8]/60 focus:border-[#F59E0B] focus:outline-none"
+                    />
+                  </div>
+                  {fieldErrors.email && (
+                    <p className="mt-1 text-[11px] font-semibold text-[#FACC15]">
+                      {fieldErrors.email}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="signup-password"
+                    className="mb-1.5 block text-xs font-semibold text-[#D8D0E8]"
+                  >
+                    Password (min 6 characters) <span className="text-[#E11D74]">*</span>
+                  </label>
+                  <div className="relative">
+                    <Lock
+                      className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#F59E0B]"
+                      aria-hidden="true"
+                    />
+                    <input
+                      id="signup-password"
+                      type={showPassword ? 'text' : 'password'}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Minimum 6 characters"
+                      className="w-full rounded-xl border border-[#FFFBF2]/15 bg-[#140E24]/80 py-2.5 pr-10 pl-10 text-sm text-[#FFFBF2] placeholder:text-[#D8D0E8]/60 focus:border-[#F59E0B] focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-[#D8D0E8] hover:text-[#FFFBF2]"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <Eye className="h-4 w-4" aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                  {fieldErrors.password && (
+                    <p className="mt-1 text-[11px] font-semibold text-[#FACC15]">
+                      {fieldErrors.password}
+                    </p>
+                  )}
+                </div>
+
+                {formError && (
+                  <div className="flex items-start gap-2 rounded-xl border border-[#E11D74]/45 bg-[#E11D74]/15 px-3.5 py-2.5 text-xs font-medium text-[#FFFBF2]">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#FACC15]" aria-hidden="true" />
+                    <span>{formError}</span>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting || isGoogleLoading}
+                  className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#E11D74] px-4 py-3 text-sm font-bold text-[#FFFBF2] shadow-md transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      <span>Creating Account...</span>
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                      <span>Create Account</span>
+                    </>
+                  )}
+                </button>
+              </form>
+            ) : (
+              /* Log In Form */
+              <form onSubmit={handleLogIn} noValidate className="space-y-4">
+                <div>
+                  <label
+                    htmlFor="login-email"
+                    className="mb-1.5 block text-xs font-semibold text-[#D8D0E8]"
+                  >
+                    Email Address <span className="text-[#E11D74]">*</span>
+                  </label>
+                  <div className="relative">
+                    <Mail
+                      className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#F59E0B]"
+                      aria-hidden="true"
+                    />
+                    <input
+                      id="login-email"
+                      type="email"
+                      autoFocus
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="w-full rounded-xl border border-[#FFFBF2]/15 bg-[#140E24]/80 py-2.5 pr-3.5 pl-10 text-sm text-[#FFFBF2] placeholder:text-[#D8D0E8]/60 focus:border-[#F59E0B] focus:outline-none"
+                    />
+                  </div>
+                  {fieldErrors.email && (
+                    <p className="mt-1 text-[11px] font-semibold text-[#FACC15]">
+                      {fieldErrors.email}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="login-password"
+                    className="mb-1.5 block text-xs font-semibold text-[#D8D0E8]"
+                  >
+                    Password <span className="text-[#E11D74]">*</span>
+                  </label>
+                  <div className="relative">
+                    <Lock
+                      className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#F59E0B]"
+                      aria-hidden="true"
+                    />
+                    <input
+                      id="login-password"
+                      type={showPassword ? 'text' : 'password'}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Your password"
+                      className="w-full rounded-xl border border-[#FFFBF2]/15 bg-[#140E24]/80 py-2.5 pr-10 pl-10 text-sm text-[#FFFBF2] placeholder:text-[#D8D0E8]/60 focus:border-[#F59E0B] focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-[#D8D0E8] hover:text-[#FFFBF2]"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <Eye className="h-4 w-4" aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                  {fieldErrors.password && (
+                    <p className="mt-1 text-[11px] font-semibold text-[#FACC15]">
+                      {fieldErrors.password}
+                    </p>
+                  )}
+                </div>
+
+                {formError && (
+                  <div className="space-y-2 rounded-xl border border-[#E11D74]/45 bg-[#E11D74]/15 px-3.5 py-2.5 text-xs font-medium text-[#FFFBF2]">
+                    <div className="flex items-start gap-2">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#FACC15]" aria-hidden="true" />
+                      <span>{formError}</span>
+                    </div>
+                    {showResendButton && (
+                      <button
+                        type="button"
+                        onClick={handleResendVerification}
+                        className="cursor-pointer text-[11px] font-bold text-[#FACC15] underline hover:text-[#FFFBF2]"
+                      >
+                        Resend verification email
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {resendError && (
+                  <div className="flex items-start gap-2 rounded-xl border border-[#E11D74]/45 bg-[#E11D74]/15 px-3.5 py-2.5 text-xs font-medium text-[#FFFBF2]">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#FACC15]" aria-hidden="true" />
+                    <span>{resendError}</span>
+                  </div>
+                )}
+
+                {resendMessage && (
+                  <p className="rounded-xl border border-[#14B8A6]/40 bg-[#14B8A6]/15 px-3 py-2 text-xs font-medium text-[#14B8A6]">
+                    {resendMessage}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting || isGoogleLoading}
+                  className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#E11D74] px-4 py-3 text-sm font-bold text-[#FFFBF2] shadow-md transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      <span>Signing In...</span>
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                      <span>Log In</span>
+                    </>
+                  )}
+                </button>
+              </form>
+            )}
+          </div>
         )}
       </div>
     </dialog>

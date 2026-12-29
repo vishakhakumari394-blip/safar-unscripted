@@ -147,7 +147,15 @@ export default function Footer({
 
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#FFFBF2]/15 pt-6 text-xs text-[#D8D0E8] sm:flex-row">
           <p>© {new Date().getFullYear()} Safar Unscripted. Travel collective open to all explorers.</p>
-          <p>Zero hidden costs • Strict 9-destination catalog</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <span>Zero hidden costs • Strict 9-destination catalog</span>
+            <a
+              href="/privacy.html"
+              className="font-semibold text-[#D8D0E8] underline decoration-[#FFFBF2]/25 underline-offset-4 transition-colors hover:text-[#FACC15]"
+            >
+              Privacy Policy
+            </a>
+          </div>
         </div>
       </div>
     </footer>
