@@ -3,8 +3,7 @@ import { LogOut, Menu, ShieldCheck, User, X } from 'lucide-react';
 
 const NAV_LINKS = [
   { id: 'explore-journeys', label: 'Explore 9 Journeys' },
-  { id: 'plan-your-trip', label: 'Plan Your Trip' },
-  { id: 'campus-groups', label: 'Traveler Groups' },
+  { id: 'community-hub', label: 'Community Hub', isCommunity: true },
   { id: 'why-us', label: 'Why Us' },
 ];
 
@@ -12,6 +11,7 @@ export default function Navbar({
   onNavigateSection,
   onGoHome,
   onOpenAuthModal,
+  onOpenCommunity,
   studentUser,
   onLogout,
 }) {
@@ -34,9 +34,13 @@ export default function Navbar({
     return () => observer.disconnect();
   }, []);
 
-  const handleLinkClick = (sectionId) => {
+  const handleLinkClick = (link) => {
     setMobileMenuOpen(false);
-    onNavigateSection(sectionId);
+    if (link.isCommunity) {
+      onOpenCommunity?.();
+      return;
+    }
+    onNavigateSection(link.id);
   };
 
   return (
@@ -81,7 +85,7 @@ export default function Navbar({
                 <button
                   key={link.id}
                   type="button"
-                  onClick={() => handleLinkClick(link.id)}
+                  onClick={() => handleLinkClick(link)}
                   className="cursor-pointer rounded-lg px-3.5 py-2 text-sm font-semibold text-[#D8D0E8] transition-colors hover:bg-[#1F1736]/75 hover:text-[#FACC15] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B]"
                 >
                   {link.label}
@@ -170,7 +174,7 @@ export default function Navbar({
                   <button
                     key={link.id}
                     type="button"
-                    onClick={() => handleLinkClick(link.id)}
+                    onClick={() => handleLinkClick(link)}
                     className="cursor-pointer rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-[#FFFBF2] transition-colors hover:bg-[#1F1736]/75 hover:text-[#FACC15]"
                   >
                     {link.label}

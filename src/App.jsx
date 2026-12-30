@@ -6,7 +6,6 @@ import DestinationMarquee from './components/DestinationMarquee';
 import Footer from './components/Footer';
 import HeritageCharacterStage from './components/HeritageCharacterStage';
 import HeroSection from './components/HeroSection';
-import HowItWorksStrip from './components/HowItWorksStrip';
 import Navbar from './components/Navbar';
 import StudentAuthModal from './components/StudentAuthModal';
 import TripDetailPage from './components/TripDetailPage';
@@ -57,6 +56,7 @@ export default function App() {
   const [activeCategory, setActiveCategory] = useState('all');
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authUser, setAuthUser] = useState(null);
   const [studentUser, setStudentUser] = useState(null);
   const [enquiryTripId, setEnquiryTripId] = useState(null);
   const [communityTripId, setCommunityTripId] = useState(null);
@@ -78,14 +78,18 @@ export default function App() {
     let mounted = true;
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (mounted) {
-        setStudentUser(mapSupabaseUser(session?.user || null));
+        const nextUser = session?.user || null;
+        setAuthUser(nextUser);
+        setStudentUser(mapSupabaseUser(nextUser));
       }
     });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      setStudentUser(mapSupabaseUser(session?.user || null));
+      const nextUser = session?.user || null;
+      setAuthUser(nextUser);
+      setStudentUser(mapSupabaseUser(nextUser));
     });
 
     return () => {
@@ -173,6 +177,7 @@ export default function App() {
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
+    setAuthUser(null);
     setStudentUser(null);
   };
 
@@ -190,6 +195,7 @@ export default function App() {
         onNavigateSection={handleNavigateSection}
         onGoHome={handleGoHome}
         onOpenAuthModal={() => setIsAuthModalOpen(true)}
+        onOpenCommunity={() => handleOpenCommunity()}
         studentUser={studentUser}
         onLogout={handleLogout}
       />
@@ -229,12 +235,7 @@ export default function App() {
               onResetFilters={handleResetFilters}
             />
 
-            <HowItWorksStrip onOpenAuthModal={() => setIsAuthModalOpen(true)} />
-
-            <TrustAndCommunitySections
-              onSelectTrip={handleSelectTrip}
-              onOpenCommunity={handleOpenCommunity}
-            />
+            <TrustAndCommunitySections />
           </>
         )}
       </main>
@@ -242,12 +243,14 @@ export default function App() {
       <Footer
         onSelectTrip={handleSelectTrip}
         onNavigateSection={handleNavigateSection}
+        onOpenCommunity={() => handleOpenCommunity()}
       />
 
       {/* Interactive 9-Destination Travel Guide Character */}
       <HeritageCharacterStage
         tripId={activeTrip?.id || null}
         onOpenEnquiry={(id) => setEnquiryTripId(id || TRIPS[0].id)}
+        onOpenCommunity={(targetId) => handleOpenCommunity(targetId)}
         guidePromptRequest={guidePromptRequest}
       />
 
@@ -256,13 +259,16 @@ export default function App() {
         isOpen={Boolean(communityTripId)}
         onClose={() => setCommunityTripId(null)}
         initialTripId={communityTripId || activeTrip?.id || TRIPS[0].id}
-        studentUser={studentUser}
+        user={authUser}
+        onOpenAuthModal={() => setIsAuthModalOpen(true)}
+        onSelectTrip={handleSelectTrip}
       />
 
-      {/* Global WhatsApp Enquiry Modal */}
+      {/* Global WhatsApp & Email Enquiry Modal */}
       <BookingConfirmModal
         isOpen={Boolean(enquiryTripId)}
         onClose={() => setEnquiryTripId(null)}
+        user={authUser}
         studentUser={studentUser}
         bookingSummary={
           enquiryTrip
@@ -275,6 +281,8 @@ export default function App() {
       <StudentAuthModal
         isOpen={isAuthModalOpen}
         onClose={() => setIsAuthModalOpen(false)}
+        studentUser={studentUser}
+        onLogout={handleLogout}
       />
     </div>
   );

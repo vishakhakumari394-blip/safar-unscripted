@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertCircle, Loader2, ShieldCheck, User, X } from 'lucide-react';
+import { AlertCircle, Loader2, LogOut, ShieldCheck, User, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
 function GoogleIcon() {
@@ -25,10 +25,16 @@ function GoogleIcon() {
   );
 }
 
-export default function StudentAuthModal({ isOpen, onClose }) {
+export default function StudentAuthModal({
+  isOpen,
+  onClose,
+  studentUser = null,
+  onLogout,
+}) {
   const dialogRef = useRef(null);
   const [formError, setFormError] = useState('');
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -37,6 +43,7 @@ export default function StudentAuthModal({ isOpen, onClose }) {
     if (isOpen && !dialog.open) {
       setFormError('');
       setIsGoogleLoading(false);
+      setIsSigningOut(false);
       dialog.showModal();
     } else if (!isOpen && dialog.open) {
       dialog.close();
@@ -112,6 +119,19 @@ export default function StudentAuthModal({ isOpen, onClose }) {
     }
   };
 
+  const handleSignOut = async () => {
+    setFormError('');
+    setIsSigningOut(true);
+    try {
+      await onLogout?.();
+    } catch (err) {
+      console.error('Supabase sign out exception:', err);
+      setFormError(err?.message || 'Could not sign out.');
+    } finally {
+      setIsSigningOut(false);
+    }
+  };
+
   return (
     <dialog
       ref={dialogRef}
@@ -132,62 +152,120 @@ export default function StudentAuthModal({ isOpen, onClose }) {
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
 
-        {/* Clean Centered View */}
-        <div className="px-6 py-8 text-center sm:px-8">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#F59E0B]/35 bg-[#140E24] shadow-lg">
-            <User className="h-6 w-6 text-[#F59E0B]" aria-hidden="true" />
-          </div>
-
-          <h1
-            id="traveler-auth-title"
-            className="font-display mt-4 text-2xl font-extrabold tracking-tight text-[#FFFBF2]"
-          >
-            Welcome to Safar Unscripted
-          </h1>
-
-          <p className="mt-2 text-xs leading-relaxed text-[#D8D0E8]">
-            One-tap sign in for solo travelers, friends, families &amp; explorers
-          </p>
-
-          <button
-            type="button"
-            onClick={handleGoogleSignIn}
-            disabled={isGoogleLoading}
-            className="mt-6 flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-[#FFFBF2]/25 bg-[#FFFBF2] px-5 py-3.5 text-sm font-bold text-[#140E24] shadow-lg transition-all hover:bg-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
-          >
-            {isGoogleLoading ? (
-              <>
-                <Loader2 className="h-5 w-5 animate-spin text-[#140E24]" aria-hidden="true" />
-                <span>Connecting to Google...</span>
-              </>
-            ) : (
-              <>
-                <GoogleIcon />
-                <span>Continue with Google</span>
-              </>
-            )}
-          </button>
-
-          {formError && (
-            <div className="mt-4 flex items-start gap-2 rounded-xl border border-[#E11D74]/45 bg-[#E11D74]/15 px-3.5 py-2.5 text-left text-xs font-medium text-[#FFFBF2]">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#FACC15]" aria-hidden="true" />
-              <span>{formError}</span>
+        {studentUser ? (
+          <div className="px-6 py-8 text-center sm:px-8">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#10B981]/40 bg-[#10B981]/15 shadow-lg">
+              <ShieldCheck className="h-7 w-7 text-[#10B981]" aria-hidden="true" />
             </div>
-          )}
 
-          <div className="mt-5 flex items-center justify-center gap-1.5 text-[11px] text-[#D8D0E8]">
-            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#10B981]" aria-hidden="true" />
-            <span>
-              By continuing, you agree to our{' '}
-              <a
-                href="/privacy.html"
-                className="font-semibold text-[#14B8A6] underline underline-offset-2 hover:text-[#FACC15]"
+            <h1
+              id="traveler-auth-title"
+              className="font-display mt-4 text-2xl font-extrabold tracking-tight text-[#FFFBF2]"
+            >
+              Signed in as {studentUser.name}
+            </h1>
+
+            {studentUser.email && (
+              <p className="mt-1.5 text-xs font-medium text-[#14B8A6]">{studentUser.email}</p>
+            )}
+
+            <p className="mt-2 text-xs leading-relaxed text-[#D8D0E8]">
+              Your Google account is active across bookings, enquiries, and community lounges.
+            </p>
+
+            <div className="mt-6 flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={() => dialogRef.current?.close()}
+                className="flex w-full cursor-pointer items-center justify-center rounded-xl bg-gradient-to-r from-[#14B8A6] to-[#10B981] px-5 py-3 text-sm font-bold text-[#140E24] shadow-lg transition-all hover:brightness-110 active:scale-[0.99]"
               >
-                Privacy Policy
-              </a>
-            </span>
+                Continue Exploring
+              </button>
+
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={isSigningOut}
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#FFFBF2]/20 bg-[#140E24]/70 px-5 py-2.5 text-xs font-bold text-[#D8D0E8] transition-colors hover:border-[#E11D74]/60 hover:text-[#FFFBF2] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isSigningOut ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    <span>Signing out...</span>
+                  </>
+                ) : (
+                  <>
+                    <LogOut className="h-4 w-4" aria-hidden="true" />
+                    <span>Sign Out</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            {formError && (
+              <div className="mt-4 flex items-start gap-2 rounded-xl border border-[#E11D74]/45 bg-[#E11D74]/15 px-3.5 py-2.5 text-left text-xs font-medium text-[#FFFBF2]">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#FACC15]" aria-hidden="true" />
+                <span>{formError}</span>
+              </div>
+            )}
           </div>
-        </div>
+        ) : (
+          <div className="px-6 py-8 text-center sm:px-8">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#F59E0B]/35 bg-[#140E24] shadow-lg">
+              <User className="h-6 w-6 text-[#F59E0B]" aria-hidden="true" />
+            </div>
+
+            <h1
+              id="traveler-auth-title"
+              className="font-display mt-4 text-2xl font-extrabold tracking-tight text-[#FFFBF2]"
+            >
+              Welcome to Safar Unscripted
+            </h1>
+
+            <p className="mt-2 text-xs leading-relaxed text-[#D8D0E8]">
+              One-tap sign in for solo travelers, friends, families &amp; explorers
+            </p>
+
+            <button
+              type="button"
+              onClick={handleGoogleSignIn}
+              disabled={isGoogleLoading}
+              className="mt-6 flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-[#FFFBF2]/25 bg-[#FFFBF2] px-5 py-3.5 text-sm font-bold text-[#140E24] shadow-lg transition-all hover:bg-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
+            >
+              {isGoogleLoading ? (
+                <>
+                  <Loader2 className="h-5 w-5 animate-spin text-[#140E24]" aria-hidden="true" />
+                  <span>Connecting to Google...</span>
+                </>
+              ) : (
+                <>
+                  <GoogleIcon />
+                  <span>Continue with Google</span>
+                </>
+              )}
+            </button>
+
+            {formError && (
+              <div className="mt-4 flex items-start gap-2 rounded-xl border border-[#E11D74]/45 bg-[#E11D74]/15 px-3.5 py-2.5 text-left text-xs font-medium text-[#FFFBF2]">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#FACC15]" aria-hidden="true" />
+                <span>{formError}</span>
+              </div>
+            )}
+
+            <div className="mt-5 flex items-center justify-center gap-1.5 text-[11px] text-[#D8D0E8]">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#10B981]" aria-hidden="true" />
+              <span>
+                By continuing, you agree to our{' '}
+                <a
+                  href="/privacy.html"
+                  className="font-semibold text-[#14B8A6] underline underline-offset-2 hover:text-[#FACC15]"
+                >
+                  Privacy Policy
+                </a>
+              </span>
+            </div>
+          </div>
+        )}
       </div>
     </dialog>
   );

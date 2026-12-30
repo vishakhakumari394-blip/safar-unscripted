@@ -1,35 +1,31 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BellRing,
-  Check,
+  AlertCircle,
+  Loader2,
   Lock,
-  Megaphone,
+  LogIn,
+  LogOut,
   MessageSquare,
-  Pin,
   Send,
   Sparkles,
-  UserCheck,
+  Trash2,
+  UserPlus,
+  Users,
   X,
 } from 'lucide-react';
-import { TRIP_TRUST_MODULES, TRIPS } from '../data/tripsData';
-
-const DISPLAY_NAME_KEY = 'safar_community_display_name';
-const LOUNGE_STORAGE_KEY = 'safar_community_lounge_v1';
-const REACTION_EMOJIS = ['👍', '🏔️', '❤️', '🔥'];
+import { COMMUNITY_CIRCLES, TRIPS } from '../data/tripsData';
+import { supabase } from '../lib/supabase';
 
 const AVATAR_GRADIENTS = [
   'from-[#E11D74] to-[#F59E0B]',
   'from-[#14B8A6] to-[#10B981]',
   'from-[#F59E0B] to-[#FACC15]',
-  'from-[#8B5CF6] to-[#E11D74]',
-  'from-[#06B6D4] to-[#3B82F6]',
   'from-[#10B981] to-[#14B8A6]',
 ];
 
 function getInitials(name = '') {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'SU';
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'TR';
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
@@ -42,183 +38,210 @@ function getAvatarGradient(name = '') {
   return AVATAR_GRADIENTS[Math.abs(hash) % AVATAR_GRADIENTS.length];
 }
 
-function getPinnedUpdatesForTrip(trip) {
-  const nextBatch = trip.batches?.[0];
-  const trust = TRIP_TRUST_MODULES[trip.id];
-  const isSnowTrip =
-    trip.id === 'sar-pass-trek' ||
-    trip.id === 'abc-trek' ||
-    trip.id === 'spiti' ||
-    trip.id === 'chandrataal-lake' ||
-    trip.id === 'manali' ||
-    trip.id === 'panch-kedar-darshan';
-
-  return [
-    {
-      id: `${trip.id}-upd-1`,
-      tag: 'Next Departure',
-      time: 'Pinned • 2 hrs ago',
-      title: `${trip.title} — ${nextBatch?.dates || trip.bestSeason}`,
-      body: `${nextBatch?.spotsLeft || 5} spots remaining (${nextBatch?.campusTag || 'Open Batch'}). Pickup scheduled at ${trip.quickFacts.pickupPointTime}.`,
-    },
-    {
-      id: `${trip.id}-upd-2`,
-      tag: isSnowTrip ? 'Weather & Trail Watch' : 'Route & Stays Update',
-      time: 'Pinned • Yesterday',
-      title: isSnowTrip
-        ? `Clear morning visibility & verified camps along ${trip.title}`
-        : `All ${trip.duration} stays & heritage stops audited for this season`,
-      body: `${trust?.isHighAltitudeTrek ? 'Daily pulse-oximeter checks & warm layer briefing active at base.' : 'Separate male & female wings plus vegetarian/Jain meal options confirmed.'}`,
-    },
-    {
-      id: `${trip.id}-upd-3`,
-      tag: 'Packing Reminder',
-      time: 'Pinned • 3 days ago',
-      title: `Top checklist item: ${trip.packingChecklist?.[0] || 'Original Govt Photo ID'}`,
-      body: `Carry ${trip.packingChecklist?.slice(0, 3).join(', ')}. Meetup call: ${trust?.campusMeetup?.dateTime || 'Sunday 6:30 PM IST'}.`,
-    },
-  ];
+function resolveCircleSlug(initialTripId) {
+  if (!initialTripId) return COMMUNITY_CIRCLES[0].slug;
+  const bySlug = COMMUNITY_CIRCLES.find((c) => c.slug === initialTripId);
+  if (bySlug) return bySlug.slug;
+  const byTrip = COMMUNITY_CIRCLES.find((c) => c.linkedTripIds.includes(initialTripId));
+  return byTrip ? byTrip.slug : COMMUNITY_CIRCLES[0].slug;
 }
 
-function buildSeedLoungeMessages() {
-  const seeds = {
-    spiti: [
-      { id: 'sp-1', author: 'Aarav K.', time: 'Yesterday, 7:15 PM', text: 'Joining the May Shimla-to-Kaza loop solo! Anyone else hopping on the Chandigarh pickup?', reactions: { '👍': 4, '🏔️': 3, '❤️': 1, '🔥': 2 }, myReactions: [] },
-      { id: 'sp-2', author: 'Neha M.', time: 'Today, 10:20 AM', text: 'Me & my sister booked the May batch! Heard Langza homestay food is super warm.', reactions: { '👍': 3, '🏔️': 2, '❤️': 4, '🔥': 1 }, myReactions: [] },
-    ],
-    'sar-pass-trek': [
-      { id: 'sr-1', author: 'Kabir S.', time: 'Yesterday, 6:40 PM', text: 'First high-altitude snow trek—are microspikes provided at Kasol Base?', reactions: { '👍': 2, '🏔️': 4, '❤️': 1, '🔥': 3 }, myReactions: [] },
-      { id: 'sr-2', author: 'Riya T.', time: 'Today, 9:05 AM', text: 'Yep! Listed right inside the Transparency inclusions. Excited for the Biskeri snow slide!', reactions: { '👍': 5, '🏔️': 2, '❤️': 3, '🔥': 4 }, myReactions: [] },
-    ],
-    sikkim: [
-      { id: 'sk-1', author: 'Ananya D.', time: 'Yesterday, 8:10 PM', text: 'Remember to bring Voter ID or Passport for North Sikkim permits at Lachung!', reactions: { '👍': 6, '🏔️': 2, '❤️': 2, '🔥': 1 }, myReactions: [] },
-    ],
-    rajasthan: [
-      { id: 'rj-1', author: 'Vikram & Family', time: 'Yesterday, 5:50 PM', text: 'Bringing parents along for the Jaipur–Jodhpur–Jaisalmer–Udaipur circuit. Cannot wait for Sam Dunes night!', reactions: { '👍': 5, '🏔️': 1, '❤️': 6, '🔥': 2 }, myReactions: [] },
-    ],
-    manali: [
-      { id: 'mn-1', author: 'Tara P.', time: 'Today, 11:30 AM', text: 'Long-weekend squad heading to Old Manali & Sissu! Hot Siddu stop mandatory.', reactions: { '👍': 3, '🏔️': 2, '❤️': 3, '🔥': 4 }, myReactions: [] },
-    ],
-    'chandrataal-lake': [
-      { id: 'ct-1', author: 'Rohan V.', time: 'Yesterday, 9:00 PM', text: 'Tip from last season: pack woollen socks & thermal layers even in June—camp nights drop near 0°C!', reactions: { '👍': 7, '🏔️': 5, '❤️': 2, '🔥': 3 }, myReactions: [] },
-    ],
-    'panch-kedar-darshan': [
-      { id: 'pk-1', author: 'Meenakshi R.', time: 'Today, 8:15 AM', text: 'Completed the Uttarakhand Tourist Care biometric pass in 5 mins. Ready for Kedarnath & Tungnath!', reactions: { '👍': 4, '🏔️': 3, '❤️': 5, '🔥': 2 }, myReactions: [] },
-    ],
-    '12-jyotirlinga': [
-      { id: 'jy-1', author: 'Suresh & Priya', time: 'Yesterday, 4:30 PM', text: 'Looking forward to the 14-day coastal & temple circuit from Kashi to Rameshwaram.', reactions: { '👍': 5, '🏔️': 1, '❤️': 6, '🔥': 2 }, myReactions: [] },
-    ],
-    'abc-trek': [
-      { id: 'ab-1', author: 'Devika N.', time: 'Today, 12:15 PM', text: 'Gorakhpur → Pokhara transit is super smooth with Voter ID. Counting days to Annapurna Sanctuary sunrise!', reactions: { '👍': 4, '🏔️': 6, '❤️': 3, '🔥': 5 }, myReactions: [] },
-    ],
-  };
-  return seeds;
-}
-
-function loadSavedLounge() {
-  try {
-    const raw = localStorage.getItem(LOUNGE_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      return { ...buildSeedLoungeMessages(), ...parsed };
-    }
-  } catch {
-    // Fallback cleanly
+function buildEmptyCounts() {
+  const counts = {};
+  for (const circle of COMMUNITY_CIRCLES) {
+    counts[circle.slug] = 0;
   }
-  return buildSeedLoungeMessages();
+  return counts;
 }
 
-function loadSavedDisplayName(fallbackName) {
-  try {
-    const saved = localStorage.getItem(DISPLAY_NAME_KEY);
-    if (saved) return saved;
-  } catch {
-    // Ignore
-  }
-  return fallbackName || '';
+function formatTimestamp(isoString) {
+  if (!isoString) return '';
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleString([], {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function getSafeAuthorName(user) {
+  const raw = user?.user_metadata?.full_name || user?.user_metadata?.name || 'Traveler';
+  const cleaned = String(raw).trim().slice(0, 80);
+  return cleaned || 'Traveler';
 }
 
 export default function CommunityHub({
   isOpen,
   onClose,
   initialTripId = 'sar-pass-trek',
-  studentUser,
+  user = null,
+  onOpenAuthModal,
+  onSelectTrip,
 }) {
   const dialogRef = useRef(null);
   const chatEndRef = useRef(null);
 
-  const [activeChannelId, setActiveChannelId] = useState(
-    initialTripId || TRIPS[0].id
-  );
-  const [activeTab, setActiveTab] = useState('updates');
-  const [displayName, setDisplayName] = useState(() =>
-    loadSavedDisplayName(studentUser?.name)
-  );
-  const [nameInput, setNameInput] = useState(() =>
-    loadSavedDisplayName(studentUser?.name)
-  );
-  const [isEditingName, setIsEditingName] = useState(false);
-  const [loungeByTrip, setLoungeByTrip] = useState(loadSavedLounge);
+  const [activeSlug, setActiveSlug] = useState(() => resolveCircleSlug(initialTripId));
+  const [memberCounts, setMemberCounts] = useState(buildEmptyCounts);
+  const [joinedSlugs, setJoinedSlugs] = useState(() => new Set());
+  const [messages, setMessages] = useState([]);
   const [draftMessage, setDraftMessage] = useState('');
 
-  useEffect(() => {
-    if (initialTripId && TRIPS.some((t) => t.id === initialTripId)) {
-      setActiveChannelId(initialTripId);
-    }
-  }, [initialTripId]);
+  const [isLoadingMessages, setIsLoadingMessages] = useState(false);
+  const [isLoadingMembership, setIsLoadingMembership] = useState(false);
+  const [isMutatingMembership, setIsMutatingMembership] = useState(false);
+  const [isPosting, setIsPosting] = useState(false);
+  const [deletingMessageId, setDeletingMessageId] = useState(null);
+  const [errorMessage, setErrorMessage] = useState('');
+
+  const activeCircle = useMemo(
+    () => COMMUNITY_CIRCLES.find((c) => c.slug === activeSlug) || COMMUNITY_CIRCLES[0],
+    [activeSlug]
+  );
+
+  const isMember = Boolean(user && joinedSlugs.has(activeCircle.slug));
+  const activeMemberCount = memberCounts[activeCircle.slug] ?? 0;
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(DISPLAY_NAME_KEY);
-      if (saved) return;
-    } catch {
-      // Ignore
+    if (isOpen && initialTripId) {
+      setActiveSlug(resolveCircleSlug(initialTripId));
     }
-    if (studentUser?.name) {
-      setDisplayName(studentUser.name);
-      setNameInput(studentUser.name);
-    } else {
-      setDisplayName('');
-      setNameInput('');
-    }
-  }, [studentUser]);
+  }, [isOpen, initialTripId]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
     if (isOpen && !dialog.open) {
+      setErrorMessage('');
       dialog.showModal();
     } else if (!isOpen && dialog.open) {
       dialog.close();
     }
   }, [isOpen]);
 
-  useEffect(() => {
+  const fetchMemberCounts = useCallback(async () => {
     try {
-      localStorage.setItem(LOUNGE_STORAGE_KEY, JSON.stringify(loungeByTrip));
-    } catch {
-      // Ignore quota issues
+      const { data, error } = await supabase.rpc('get_community_member_counts');
+      if (error) {
+        console.error('Failed to load community member counts:', error);
+        return;
+      }
+
+      const nextCounts = buildEmptyCounts();
+      if (Array.isArray(data)) {
+        for (const row of data) {
+          const slug = row?.community_slug || row?.slug;
+          if (slug && slug in nextCounts) {
+            nextCounts[slug] = Number(row.member_count ?? row.count ?? row.members_count ?? 0) || 0;
+          }
+        }
+      } else if (data && typeof data === 'object') {
+        for (const circle of COMMUNITY_CIRCLES) {
+          if (circle.slug in data) {
+            nextCounts[circle.slug] = Number(data[circle.slug]) || 0;
+          }
+        }
+      }
+      setMemberCounts(nextCounts);
+    } catch (err) {
+      console.error('Error loading community counts:', err);
     }
-  }, [loungeByTrip]);
+  }, []);
+
+  const fetchMembership = useCallback(async () => {
+    if (!user?.id) {
+      setJoinedSlugs(new Set());
+      return;
+    }
+
+    setIsLoadingMembership(true);
+    try {
+      const { data, error } = await supabase
+        .from('community_members')
+        .select('community_slug')
+        .eq('user_id', user.id);
+
+      if (error) {
+        console.error('Failed to check community membership:', error);
+        setErrorMessage(error.message || 'Could not verify circle membership.');
+        return;
+      }
+
+      const slugs = new Set((data || []).map((row) => row.community_slug));
+      setJoinedSlugs(slugs);
+    } catch (err) {
+      console.error('Exception checking community membership:', err);
+      setErrorMessage(err?.message || 'Could not verify circle membership.');
+    } finally {
+      setIsLoadingMembership(false);
+    }
+  }, [user?.id]);
+
+  const fetchMessages = useCallback(async () => {
+    setIsLoadingMessages(true);
+    try {
+      const { data, error } = await supabase
+        .from('community_messages')
+        .select('id, community_slug, user_id, author_name, content, created_at')
+        .eq('community_slug', activeCircle.slug)
+        .order('created_at', { ascending: true });
+
+      if (error) {
+        console.error('Failed to load community messages:', error);
+        setErrorMessage(error.message || 'Could not load lounge messages.');
+        return;
+      }
+
+      setMessages(data || []);
+    } catch (err) {
+      console.error('Exception loading community messages:', err);
+      setErrorMessage(err?.message || 'Could not load lounge messages.');
+    } finally {
+      setIsLoadingMessages(false);
+    }
+  }, [activeCircle.slug]);
 
   useEffect(() => {
-    if (activeTab === 'lounge') {
+    if (!isOpen) return;
+    setErrorMessage('');
+    fetchMemberCounts();
+    fetchMembership();
+  }, [isOpen, fetchMemberCounts, fetchMembership]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    setErrorMessage('');
+    fetchMessages();
+
+    const channel = supabase
+      .channel(`community-messages-${activeCircle.slug}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'community_messages',
+          filter: `community_slug=eq.${activeCircle.slug}`,
+        },
+        () => {
+          fetchMessages();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [isOpen, activeCircle.slug, fetchMessages]);
+
+  useEffect(() => {
+    if (isOpen && messages.length > 0) {
       chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [activeTab, activeChannelId, loungeByTrip]);
-
-  const activeTrip = useMemo(
-    () => TRIPS.find((t) => t.id === activeChannelId) || TRIPS[0],
-    [activeChannelId]
-  );
-
-  const pinnedUpdates = useMemo(
-    () => getPinnedUpdatesForTrip(activeTrip),
-    [activeTrip]
-  );
-
-  const channelMessages = loungeByTrip[activeChannelId] || [];
+  }, [isOpen, messages.length]);
 
   const handleClose = () => {
     const dialog = dialogRef.current;
@@ -228,83 +251,131 @@ export default function CommunityHub({
     onClose();
   };
 
-  const handleSaveDisplayName = (e) => {
-    e.preventDefault();
-    const cleaned = nameInput.trim();
-    if (!cleaned) return;
-    setDisplayName(cleaned);
-    setIsEditingName(false);
-    try {
-      localStorage.setItem(DISPLAY_NAME_KEY, cleaned);
-    } catch {
-      // Ignore storage error
-    }
+  const handleSignInClick = () => {
+    handleClose();
+    onOpenAuthModal?.();
   };
 
-  const handlePostMessage = (e) => {
-    e.preventDefault();
-    const text = draftMessage.trim();
-    if (!text) return;
+  const handleJoinCircle = async () => {
+    if (!user?.id) {
+      handleSignInClick();
+      return;
+    }
 
-    let sender = displayName.trim();
-    if (!sender) {
-      if (nameInput.trim()) {
-        sender = nameInput.trim();
-        setDisplayName(sender);
-        try {
-          localStorage.setItem(DISPLAY_NAME_KEY, sender);
-        } catch {
-          // Ignore
-        }
-      } else {
-        setIsEditingName(true);
+    setErrorMessage('');
+    setIsMutatingMembership(true);
+    try {
+      const { error } = await supabase.from('community_members').insert({
+        community_slug: activeCircle.slug,
+        user_id: user.id,
+      });
+
+      if (error) {
+        console.error('Join circle failed:', error);
+        setErrorMessage(error.message || `Could not join ${activeCircle.name}.`);
         return;
       }
+
+      await Promise.all([fetchMembership(), fetchMemberCounts()]);
+    } catch (err) {
+      console.error('Join circle exception:', err);
+      setErrorMessage(err?.message || `Could not join ${activeCircle.name}.`);
+    } finally {
+      setIsMutatingMembership(false);
     }
-
-    const now = new Date();
-    const timeLabel = now.toLocaleTimeString([], {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-
-    const newMsg = {
-      id: `msg-${Date.now()}`,
-      author: sender,
-      time: `Just now • ${timeLabel}`,
-      text,
-      reactions: { '👍': 0, '🏔️': 0, '❤️': 0, '🔥': 0 },
-      myReactions: [],
-    };
-
-    setLoungeByTrip((prev) => ({
-      ...prev,
-      [activeChannelId]: [...(prev[activeChannelId] || []), newMsg],
-    }));
-    setDraftMessage('');
   };
 
-  const toggleEmojiReaction = (msgId, emoji) => {
-    setLoungeByTrip((prev) => {
-      const list = prev[activeChannelId] || [];
-      const updated = list.map((msg) => {
-        if (msg.id !== msgId) return msg;
-        const alreadyReacted = (msg.myReactions || []).includes(emoji);
-        const currentCount = msg.reactions?.[emoji] || 0;
-        return {
-          ...msg,
-          reactions: {
-            ...msg.reactions,
-            [emoji]: alreadyReacted ? Math.max(0, currentCount - 1) : currentCount + 1,
-          },
-          myReactions: alreadyReacted
-            ? (msg.myReactions || []).filter((e) => e !== emoji)
-            : [...(msg.myReactions || []), emoji],
-        };
+  const handleLeaveCircle = async () => {
+    if (!user?.id) return;
+
+    setErrorMessage('');
+    setIsMutatingMembership(true);
+    try {
+      const { error } = await supabase
+        .from('community_members')
+        .delete()
+        .eq('community_slug', activeCircle.slug)
+        .eq('user_id', user.id);
+
+      if (error) {
+        console.error('Leave circle failed:', error);
+        setErrorMessage(error.message || `Could not leave ${activeCircle.name}.`);
+        return;
+      }
+
+      await Promise.all([fetchMembership(), fetchMemberCounts()]);
+    } catch (err) {
+      console.error('Leave circle exception:', err);
+      setErrorMessage(err?.message || `Could not leave ${activeCircle.name}.`);
+    } finally {
+      setIsMutatingMembership(false);
+    }
+  };
+
+  const handlePostMessage = async (e) => {
+    e.preventDefault();
+    if (!user?.id || !isMember) return;
+
+    const trimmedContent = draftMessage.trim();
+    if (!trimmedContent || trimmedContent.length > 1000) return;
+
+    setErrorMessage('');
+    setIsPosting(true);
+    try {
+      const { error } = await supabase.from('community_messages').insert({
+        community_slug: activeCircle.slug,
+        user_id: user.id,
+        author_name: getSafeAuthorName(user),
+        content: trimmedContent,
       });
-      return { ...prev, [activeChannelId]: updated };
-    });
+
+      if (error) {
+        console.error('Post message failed:', error);
+        setErrorMessage(error.message || 'Could not post message.');
+        return;
+      }
+
+      setDraftMessage('');
+      await fetchMessages();
+    } catch (err) {
+      console.error('Post message exception:', err);
+      setErrorMessage(err?.message || 'Could not post message.');
+    } finally {
+      setIsPosting(false);
+    }
   };
+
+  const handleDeleteMessage = async (messageId) => {
+    if (!user?.id || !messageId) return;
+
+    setErrorMessage('');
+    setDeletingMessageId(messageId);
+    try {
+      const { error } = await supabase
+        .from('community_messages')
+        .delete()
+        .eq('id', messageId)
+        .eq('user_id', user.id);
+
+      if (error) {
+        console.error('Delete message failed:', error);
+        setErrorMessage(error.message || 'Could not delete message.');
+        return;
+      }
+
+      await fetchMessages();
+    } catch (err) {
+      console.error('Delete message exception:', err);
+      setErrorMessage(err?.message || 'Could not delete message.');
+    } finally {
+      setDeletingMessageId(null);
+    }
+  };
+
+  const linkedTrips = useMemo(
+    () => TRIPS.filter((t) => activeCircle.linkedTripIds.includes(t.id)),
+    [activeCircle]
+  );
 
   return (
     <dialog
@@ -337,52 +408,32 @@ export default function CommunityHub({
               </h2>
               <p className="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#10B981]">
                 <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
-                <span>🔒 Privacy-first community — phone numbers are never shared.</span>
+                <span>Privacy-first traveler circles — phone numbers &amp; emails are never shared.</span>
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5">
-            {displayName && !isEditingName ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setNameInput(displayName);
-                  setIsEditingName(true);
-                }}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#FFFBF2]/15 bg-[#1F1736] py-1 pr-3 pl-1.5 text-xs font-bold text-[#FFFBF2] transition hover:border-[#F59E0B]"
-                title="Change display name"
-              >
+            {user ? (
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#FFFBF2]/15 bg-[#1F1736] py-1 pr-3 pl-1.5 text-xs font-bold text-[#FFFBF2]">
                 <span
                   className={`flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br text-[10px] font-extrabold text-[#FFFBF2] ${getAvatarGradient(
-                    displayName
+                    getSafeAuthorName(user)
                   )}`}
                 >
-                  {getInitials(displayName)}
+                  {getInitials(getSafeAuthorName(user))}
                 </span>
-                <span>{displayName}</span>
-              </button>
+                <span>{getSafeAuthorName(user)}</span>
+              </span>
             ) : (
-              <form
-                onSubmit={handleSaveDisplayName}
-                className="flex items-center gap-1.5"
+              <button
+                type="button"
+                onClick={handleSignInClick}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#E11D74] px-3.5 py-1.5 text-xs font-bold text-[#FFFBF2] shadow-md transition hover:brightness-110"
               >
-                <input
-                  type="text"
-                  value={nameInput}
-                  onChange={(e) => setNameInput(e.target.value)}
-                  placeholder="Enter display name..."
-                  aria-label="Community display name"
-                  className="w-40 rounded-full border border-[#F59E0B]/50 bg-[#1F1736] px-3 py-1.5 text-xs text-[#FFFBF2] placeholder:text-[#D8D0E8]/60 focus:border-[#F59E0B] focus:outline-none sm:w-48"
-                />
-                <button
-                  type="submit"
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-gradient-to-r from-[#10B981] to-[#14B8A6] px-3 py-1.5 text-xs font-extrabold text-[#140E24]"
-                >
-                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Join</span>
-                </button>
-              </form>
+                <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Sign in with Google</span>
+              </button>
             )}
 
             <button
@@ -396,35 +447,47 @@ export default function CommunityHub({
           </div>
         </div>
 
-        {/* Main Split Layout: 9 Destination Channels + Channel Feed */}
+        {/* Main Split Layout: 4 Community Circles + Active Circle Lounge */}
         <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-          {/* Desktop Sidebar / Mobile Horizontal Channel Pills (Strictly 9 Destinations) */}
-          <aside className="shrink-0 border-b border-[#FFFBF2]/15 bg-[#140E24]/70 md:w-64 md:overflow-y-auto md:border-r md:border-b-0">
+          {/* Desktop Sidebar / Mobile Horizontal Room Pills */}
+          <aside className="shrink-0 border-b border-[#FFFBF2]/15 bg-[#140E24]/70 md:w-72 md:overflow-y-auto md:border-r md:border-b-0">
             <p className="hidden px-4 pt-4 pb-2 text-[10px] font-extrabold tracking-widest text-[#D8D0E8] uppercase md:block">
-              9 Destination Lounges
+              4 Traveler Circles
             </p>
-            <div className="flex gap-1.5 overflow-x-auto px-3 py-2.5 md:flex-col md:px-2.5 md:py-1">
-              {TRIPS.map((trip) => {
-                const active = trip.id === activeChannelId;
-                const count = (loungeByTrip[trip.id] || []).length;
+            <div className="flex gap-2 overflow-x-auto px-3 py-2.5 md:flex-col md:px-2.5 md:py-1">
+              {COMMUNITY_CIRCLES.map((circle) => {
+                const active = circle.slug === activeCircle.slug;
+                const count = memberCounts[circle.slug] ?? 0;
+                const joined = Boolean(user && joinedSlugs.has(circle.slug));
                 return (
                   <button
-                    key={trip.id}
+                    key={circle.slug}
                     type="button"
-                    onClick={() => setActiveChannelId(trip.id)}
-                    className={`flex shrink-0 cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-bold transition-all ${
+                    onClick={() => setActiveSlug(circle.slug)}
+                    className={`flex shrink-0 cursor-pointer items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold transition-all ${
                       active
                         ? 'bg-gradient-to-r from-[#F59E0B] to-[#E11D74] text-[#FFFBF2] shadow-md'
                         : 'text-[#D8D0E8] hover:bg-[#1F1736] hover:text-[#FFFBF2]'
                     }`}
                   >
-                    <span className="truncate"># {trip.title}</span>
+                    <div className="min-w-0">
+                      <span className="block truncate">{circle.name}</span>
+                      {joined && (
+                        <span
+                          className={`mt-0.5 block text-[10px] font-semibold ${
+                            active ? 'text-[#FFFBF2]/90' : 'text-[#10B981]'
+                          }`}
+                        >
+                          Joined
+                        </span>
+                      )}
+                    </div>
                     <span
-                      className={`rounded-full px-1.5 py-0.5 text-[10px] ${
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                         active ? 'bg-black/25 text-[#FFFBF2]' : 'bg-[#1F1736] text-[#FACC15]'
                       }`}
                     >
-                      {count}
+                      {count} {count === 1 ? 'Member' : 'Members'}
                     </span>
                   </button>
                 );
@@ -432,204 +495,213 @@ export default function CommunityHub({
             </div>
           </aside>
 
-          {/* Active Channel Content */}
+          {/* Active Circle Content */}
           <div className="flex min-h-0 flex-1 flex-col bg-[#1F1736]/50">
-            {/* Channel Header & 2 Tabs */}
-            <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#FFFBF2]/15 px-5 py-3.5">
-              <div>
-                <h3 className="font-display text-base font-extrabold text-[#FFFBF2]">
-                  #{activeTrip.title} Lounge
-                </h3>
-                <p className="text-[11px] text-[#D8D0E8]">
-                  {activeTrip.duration} • {activeTrip.bestSeason}
-                </p>
-              </div>
-
-              <div className="flex rounded-xl border border-[#FFFBF2]/15 bg-[#140E24] p-1">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('updates')}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                    activeTab === 'updates'
-                      ? 'bg-gradient-to-r from-[#F59E0B] to-[#E11D74] text-[#FFFBF2] shadow-xs'
-                      : 'text-[#D8D0E8] hover:text-[#FFFBF2]'
-                  }`}
-                >
-                  <Megaphone className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>📢 Official Trip Updates</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('lounge')}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                    activeTab === 'lounge'
-                      ? 'bg-gradient-to-r from-[#10B981] to-[#14B8A6] text-[#140E24] shadow-xs'
-                      : 'text-[#D8D0E8] hover:text-[#FFFBF2]'
-                  }`}
-                >
-                  <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>💬 Traveler Lounge ({channelMessages.length})</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Tab 1: Official Trip Updates */}
-            {activeTab === 'updates' ? (
-              <div className="flex-1 space-y-3.5 overflow-y-auto p-5">
-                {pinnedUpdates.map((upd, idx) => (
-                  <motion.div
-                    key={upd.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.25, delay: idx * 0.06 }}
-                    className="rounded-2xl border border-[#F59E0B]/30 bg-[#140E24]/80 p-4 shadow-md"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-2.5 py-0.5 text-[10px] font-extrabold text-[#FACC15] uppercase">
-                        <Pin className="h-3 w-3" aria-hidden="true" />
-                        {upd.tag}
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#D8D0E8]">
-                        <BellRing className="h-3 w-3 text-[#14B8A6]" aria-hidden="true" />
-                        {upd.time}
-                      </span>
-                    </div>
-                    <h4 className="font-display mt-2.5 text-sm font-bold text-[#FFFBF2]">
-                      {upd.title}
-                    </h4>
-                    <p className="mt-1 text-xs leading-relaxed text-[#D8D0E8]">{upd.body}</p>
-                  </motion.div>
-                ))}
-
-                <div className="rounded-2xl border border-[#14B8A6]/30 bg-[#14B8A6]/10 p-4 text-xs text-[#FFFBF2]">
-                  <p className="font-bold text-[#14B8A6]">
-                    Want to ask co-travelers about carpools, trains, or gear?
+            {/* Circle Banner & Join / Leave Control */}
+            <div className="shrink-0 border-b border-[#FFFBF2]/15 px-5 py-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-display text-base font-extrabold text-[#FFFBF2]">
+                      {activeCircle.name}
+                    </h3>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#FFFBF2]/15 bg-[#140E24]/75 px-2.5 py-0.5 text-[11px] font-semibold text-[#FACC15]">
+                      <Users className="h-3 w-3" aria-hidden="true" />
+                      {activeMemberCount} {activeMemberCount === 1 ? 'Member' : 'Members'}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-[#D8D0E8]">
+                    {activeCircle.description}
                   </p>
+                  {linkedTrips.length > 0 && (
+                    <div className="mt-2.5 flex flex-wrap gap-1.5">
+                      {linkedTrips.map((trip) => (
+                        <button
+                          key={trip.id}
+                          type="button"
+                          onClick={() => {
+                            if (!onSelectTrip) return;
+                            handleClose();
+                            onSelectTrip(trip.id);
+                          }}
+                          className="cursor-pointer rounded-full border border-[#14B8A6]/35 bg-[#14B8A6]/10 px-2.5 py-0.5 text-[10px] font-bold text-[#14B8A6] transition hover:bg-[#14B8A6] hover:text-[#140E24]"
+                        >
+                          {trip.title}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {user && isMember && (
                   <button
                     type="button"
-                    onClick={() => setActiveTab('lounge')}
-                    className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#14B8A6] px-4 py-1.5 text-xs font-extrabold text-[#140E24] transition hover:brightness-110"
+                    onClick={handleLeaveCircle}
+                    disabled={isMutatingMembership}
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#FFFBF2]/20 bg-[#140E24]/80 px-3 py-1.5 text-xs font-bold text-[#D8D0E8] transition hover:border-[#E11D74]/60 hover:text-[#FFFBF2] disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Switch to Traveler Lounge →</span>
+                    {isMutatingMembership ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    <span>Leave Circle</span>
                   </button>
-                </div>
-              </div>
-            ) : (
-              /* Tab 2: Traveler Lounge (Group Chat) */
-              <div className="flex min-h-0 flex-1 flex-col">
-                {!displayName && (
-                  <div className="shrink-0 border-b border-[#F59E0B]/30 bg-[#F59E0B]/10 px-5 py-3">
-                    <form
-                      onSubmit={handleSaveDisplayName}
-                      className="flex flex-wrap items-center justify-between gap-2 text-xs"
-                    >
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#FFFBF2]">
-                        <UserCheck className="h-4 w-4 text-[#FACC15]" aria-hidden="true" />
-                        Pick any display name to chat (no phone number needed):
-                      </span>
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="text"
-                          value={nameInput}
-                          onChange={(e) => setNameInput(e.target.value)}
-                          placeholder="e.g. Kabir M."
-                          className="rounded-xl border border-[#FFFBF2]/20 bg-[#140E24] px-3 py-1.5 text-xs text-[#FFFBF2] focus:border-[#F59E0B] focus:outline-none"
-                        />
-                        <button
-                          type="submit"
-                          className="cursor-pointer rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#E11D74] px-3.5 py-1.5 text-xs font-bold text-[#FFFBF2]"
-                        >
-                          Save Name
-                        </button>
-                      </div>
-                    </form>
-                  </div>
                 )}
+              </div>
 
-                <div className="flex-1 space-y-3 overflow-y-auto p-5">
-                  {channelMessages.map((msg) => (
+              {errorMessage && (
+                <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#E11D74]/50 bg-[#E11D74]/15 px-3.5 py-2 text-xs font-medium text-[#FFFBF2]">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#FACC15]" aria-hidden="true" />
+                  <span>{errorMessage}</span>
+                </div>
+              )}
+            </div>
+
+            {/* Messages Feed */}
+            <div className="flex-1 space-y-3 overflow-y-auto p-5">
+              {isLoadingMessages ? (
+                <div className="flex h-full flex-col items-center justify-center gap-2 py-12 text-xs text-[#D8D0E8]">
+                  <Loader2 className="h-6 w-6 animate-spin text-[#F59E0B]" aria-hidden="true" />
+                  <span>Loading circle messages...</span>
+                </div>
+              ) : messages.length === 0 ? (
+                <div className="flex h-full flex-col items-center justify-center rounded-2xl border border-dashed border-[#FFFBF2]/15 bg-[#140E24]/45 px-6 py-12 text-center">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#FFFBF2]/15 bg-[#1F1736] text-[#F59E0B]">
+                    <MessageSquare className="h-6 w-6" aria-hidden="true" />
+                  </div>
+                  <p className="mt-3 max-w-sm text-xs leading-relaxed font-medium text-[#D8D0E8]">
+                    No posts yet. Join this circle and be the first traveler to start the conversation!
+                  </p>
+                </div>
+              ) : (
+                messages.map((msg) => {
+                  const isOwn = Boolean(user?.id && msg.user_id === user.id);
+                  const authorLabel = msg.author_name || 'Traveler';
+                  return (
                     <div
                       key={msg.id}
                       className="flex items-start gap-3 rounded-2xl border border-[#FFFBF2]/10 bg-[#140E24]/70 p-3.5"
                     >
                       <div
                         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-xs font-extrabold text-[#FFFBF2] shadow-md ${getAvatarGradient(
-                          msg.author
+                          authorLabel
                         )}`}
                         aria-hidden="true"
                       >
-                        {getInitials(msg.author)}
+                        {getInitials(authorLabel)}
                       </div>
 
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <span className="font-display text-xs font-bold text-[#FFFBF2]">
-                            {msg.author}
-                          </span>
-                          <span className="text-[10px] font-medium text-[#D8D0E8]/75">
-                            {msg.time}
-                          </span>
-                        </div>
-                        <p className="mt-1 text-xs leading-relaxed text-[#FFFBF2]/90">
-                          {msg.text}
-                        </p>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-baseline gap-2">
+                            <span className="font-display text-xs font-bold text-[#FFFBF2]">
+                              {authorLabel}
+                            </span>
+                            <span className="text-[10px] font-medium text-[#D8D0E8]/75">
+                              {formatTimestamp(msg.created_at)}
+                            </span>
+                          </div>
 
-                        {/* Clickable Emoji Reactions */}
-                        <div className="mt-2.5 flex flex-wrap gap-1.5">
-                          {REACTION_EMOJIS.map((emoji) => {
-                            const count = msg.reactions?.[emoji] || 0;
-                            const active = (msg.myReactions || []).includes(emoji);
-                            return (
-                              <button
-                                key={emoji}
-                                type="button"
-                                onClick={() => toggleEmojiReaction(msg.id, emoji)}
-                                className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold transition ${
-                                  active
-                                    ? 'border-[#F59E0B] bg-[#F59E0B]/20 text-[#FACC15]'
-                                    : 'border-[#FFFBF2]/15 bg-[#1F1736] text-[#D8D0E8] hover:border-[#FFFBF2]/35'
-                                }`}
-                              >
-                                <span>{emoji}</span>
-                                {count > 0 && <span>{count}</span>}
-                              </button>
-                            );
-                          })}
+                          {isOwn && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteMessage(msg.id)}
+                              disabled={deletingMessageId === msg.id}
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#E11D74]/35 bg-[#E11D74]/10 px-2 py-0.5 text-[10px] font-bold text-[#FACC15] transition hover:border-[#E11D74] hover:bg-[#E11D74] hover:text-[#FFFBF2] disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              {deletingMessageId === msg.id ? (
+                                <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                              ) : (
+                                <Trash2 className="h-3 w-3" aria-hidden="true" />
+                              )}
+                              <span>Delete</span>
+                            </button>
+                          )}
                         </div>
+                        <p className="mt-1.5 whitespace-pre-wrap break-words text-xs leading-relaxed text-[#FFFBF2]/90">
+                          {msg.content}
+                        </p>
                       </div>
                     </div>
-                  ))}
-                  <div ref={chatEndRef} />
-                </div>
+                  );
+                })
+              )}
+              <div ref={chatEndRef} />
+            </div>
 
-                {/* Chat Message Input */}
-                <form
-                  onSubmit={handlePostMessage}
-                  className="flex shrink-0 items-center gap-2 border-t border-[#FFFBF2]/15 bg-[#140E24]/85 px-4 py-3"
-                >
+            {/* Auth + Join Gated Composer */}
+            <div className="shrink-0 border-t border-[#FFFBF2]/15 bg-[#140E24]/85 px-4 py-3.5">
+              {!user ? (
+                <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
+                  <div className="flex items-center gap-2 text-xs text-[#D8D0E8]">
+                    <Lock className="h-4 w-4 shrink-0 text-[#F59E0B]" aria-hidden="true" />
+                    <span>Sign in to join this circle and message fellow travelers.</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleSignInClick}
+                    className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#E11D74] px-4 py-2.5 text-xs font-extrabold text-[#FFFBF2] shadow-md transition hover:brightness-110 sm:w-auto"
+                  >
+                    <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Sign in with Google to Join &amp; Post</span>
+                  </button>
+                </div>
+              ) : !isMember ? (
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
                   <input
                     type="text"
-                    value={draftMessage}
-                    onChange={(e) => setDraftMessage(e.target.value)}
-                    placeholder={
-                      displayName
-                        ? `Message #${activeTrip.title} as ${displayName}...`
-                        : 'Pick a display name or type a message...'
-                    }
-                    aria-label="Write a message in the traveler lounge"
-                    className="min-w-0 flex-1 rounded-xl border border-[#FFFBF2]/15 bg-[#1F1736] px-3.5 py-2.5 text-xs text-[#FFFBF2] placeholder:text-[#D8D0E8]/60 focus:border-[#14B8A6] focus:outline-none"
+                    disabled
+                    value=""
+                    placeholder={`Join ${activeCircle.name} to unlock posting...`}
+                    aria-label="Message input locked until you join this circle"
+                    className="min-w-0 flex-1 cursor-not-allowed rounded-xl border border-[#FFFBF2]/10 bg-[#1F1736]/60 px-3.5 py-2.5 text-xs text-[#D8D0E8]/60 placeholder:text-[#D8D0E8]/50"
                   />
                   <button
-                    type="submit"
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#10B981] to-[#14B8A6] px-4 py-2.5 text-xs font-extrabold text-[#140E24] shadow-md transition hover:brightness-110"
+                    type="button"
+                    onClick={handleJoinCircle}
+                    disabled={isLoadingMembership || isMutatingMembership}
+                    className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#10B981] to-[#14B8A6] px-4 py-2.5 text-xs font-extrabold text-[#140E24] shadow-md transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Post</span>
+                    {isMutatingMembership || isLoadingMembership ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    <span>Join {activeCircle.name}</span>
                   </button>
+                </div>
+              ) : (
+                <form onSubmit={handlePostMessage} className="space-y-1.5">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      maxLength={1000}
+                      value={draftMessage}
+                      onChange={(e) => setDraftMessage(e.target.value)}
+                      placeholder={`Message ${activeCircle.name} as ${getSafeAuthorName(user)}...`}
+                      aria-label="Write a message in this traveler circle"
+                      className="min-w-0 flex-1 rounded-xl border border-[#FFFBF2]/15 bg-[#1F1736] px-3.5 py-2.5 text-xs text-[#FFFBF2] placeholder:text-[#D8D0E8]/60 focus:border-[#14B8A6] focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      disabled={isPosting || !draftMessage.trim()}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#10B981] to-[#14B8A6] px-4 py-2.5 text-xs font-extrabold text-[#140E24] shadow-md transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {isPosting ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                      <span>Post</span>
+                    </button>
+                  </div>
+                  <div className="flex justify-end pr-1 text-[10px] text-[#D8D0E8]/70">
+                    <span>{draftMessage.length}/1000</span>
+                  </div>
                 </form>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
       </div>

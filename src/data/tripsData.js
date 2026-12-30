@@ -1658,7 +1658,7 @@ export const HOW_IT_WORKS_STEPS = [
     step: '01',
     title: 'Sign In / Join',
     description:
-      'Join in 30 seconds with your name, email & phone — open to solo travelers, friends, families & explorers.',
+      'Sign in with Google in one tap — open to solo travelers, friends, families & explorers.',
   },
   {
     step: '02',
@@ -1686,38 +1686,38 @@ export const HOW_IT_WORKS_STEPS = [
   },
 ];
 
-export const CAMPUS_COMMUNITIES = [
+export const COMMUNITY_CIRCLES = [
   {
-    college: 'Delhi NCR & North Explorers',
-    members: '1,420+ Travelers',
-    nextBatch: 'Sar Pass Trek • 14 May',
+    slug: 'delhi-ncr-north',
+    name: 'Delhi NCR & North Explorers',
+    description:
+      'Pooled overnight Volvo coordination, Delhi/Chandigarh meetups, and pre-trip orientation.',
     tripId: 'sar-pass-trek',
-    captain: 'Aarav Mehta',
-    note: 'Pooled overnight Volvo & pre-trip WhatsApp orientation',
+    linkedTripIds: ['sar-pass-trek', 'manali'],
   },
   {
-    college: 'Himalayan Overland Circle',
-    members: '980+ Travelers',
-    nextBatch: 'Spiti • 18 May',
+    slug: 'himalayan-overland',
+    name: 'Himalayan Overland Circle',
+    description:
+      'All-season cold desert overland routes, alpine lake drives, and stargazing prep.',
     tripId: 'spiti',
-    captain: 'Riya Sharma',
-    note: 'All-season cold desert overland circuit with stargazing kit',
+    linkedTripIds: ['spiti', 'chandrataal-lake', 'sikkim'],
   },
   {
-    college: 'Ganga–Nepal Trekking Squad',
-    members: '840+ Travelers',
-    nextBatch: 'ABC Trek (Annapurna Base Camp) • 14 Apr',
+    slug: 'ganga-nepal-trek',
+    name: 'Ganga–Nepal Trekking Squad',
+    description:
+      'Himalayan temple trails, Gorakhpur–Pokhara cross-border transit, and trek readiness.',
     tripId: 'abc-trek',
-    captain: 'Kabir Verma',
-    note: 'Coordinated Gorakhpur–Pokhara cross-border transit',
+    linkedTripIds: ['abc-trek', 'panch-kedar-darshan', '12-jyotirlinga'],
   },
   {
-    college: 'Royal Heritage & Desert Club',
-    members: '1,110+ Travelers',
-    nextBatch: 'Rajasthan • 19 Dec',
+    slug: 'royal-heritage-desert',
+    name: 'Royal Heritage & Desert Club',
+    description:
+      'Heritage fort circuits, folk evenings, and Thar Desert stargazing groups.',
     tripId: 'rajasthan',
-    captain: 'Ananya Rao',
-    note: 'Heritage fort walks, folk nights & desert stargazing groups',
+    linkedTripIds: ['rajasthan'],
   },
 ];
 

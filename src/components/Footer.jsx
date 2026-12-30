@@ -1,10 +1,20 @@
 import { Mail, MessageCircle, Phone, Quote, ShieldCheck } from 'lucide-react';
+import {
+  buildWhatsAppUrl,
+  ENQUIRY_EMAIL,
+  ENQUIRY_WHATSAPP_DISPLAY,
+} from '../config/contact';
 import { TRIPS } from '../data/tripsData';
 
 export default function Footer({
   onSelectTrip,
   onNavigateSection,
+  onOpenCommunity,
 }) {
+  const footerWhatsappUrl = buildWhatsAppUrl(
+    'Hi Safar Unscripted! I want to enquire about a trip.'
+  );
+
   return (
     <footer className="relative bg-[#140E24] text-[#D8D0E8]">
       <div className="heritage-strip" aria-hidden="true" />
@@ -27,11 +37,11 @@ export default function Footer({
         </svg>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 pt-10 pb-14 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 pt-8 pb-10 sm:px-6 lg:px-8">
         {/* Brand Ethos Banner */}
-        <div className="mb-12 overflow-hidden rounded-3xl border border-[#FFFBF2]/15 bg-[#1F1736]/75 text-center backdrop-blur-xl">
+        <div className="mb-8 overflow-hidden rounded-3xl border border-[#FFFBF2]/15 bg-[#1F1736]/75 text-center backdrop-blur-xl">
           <div className="heritage-strip" aria-hidden="true" />
-          <div className="px-6 py-6 sm:px-10">
+          <div className="px-6 py-5 sm:px-10">
             <Quote className="mx-auto h-5 w-5 text-[#FACC15]" aria-hidden="true" />
             <p className="font-display mx-auto mt-2 max-w-3xl text-base font-semibold italic text-[#FFFBF2] sm:text-lg">
               “Yesterday is history, tomorrow is a mystery, but today is a gift. That is why it is
@@ -43,7 +53,7 @@ export default function Footer({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
           {/* Brand Column */}
           <div className="md:col-span-4">
             <div className="flex items-center gap-4">
@@ -91,17 +101,17 @@ export default function Footer({
             <div className="mt-5 flex flex-wrap gap-3 border-t border-[#FFFBF2]/10 pt-3 text-xs">
               <button
                 type="button"
-                onClick={() => onNavigateSection('plan-your-trip')}
+                onClick={() => onNavigateSection('explore-journeys')}
                 className="cursor-pointer font-semibold text-[#D8D0E8] transition-colors hover:text-[#FACC15]"
               >
-                Trip Wizard
+                Explore Journeys
               </button>
               <button
                 type="button"
-                onClick={() => onNavigateSection('campus-groups')}
+                onClick={() => onOpenCommunity?.()}
                 className="cursor-pointer font-semibold text-[#D8D0E8] transition-colors hover:text-[#FACC15]"
               >
-                Traveler Groups
+                Community Hub
               </button>
             </div>
           </div>
@@ -114,25 +124,25 @@ export default function Footer({
             <ul className="mt-4 space-y-3 text-xs text-[#D8D0E8]">
               <li>
                 <a
-                  href="mailto:sidharth.kumar.28n@jaipuria.ac.in"
+                  href={`mailto:${ENQUIRY_EMAIL}`}
                   className="inline-flex items-center gap-2 font-medium text-[#D8D0E8] transition-colors hover:text-[#FACC15]"
                 >
                   <Mail className="h-4 w-4 shrink-0 text-[#F59E0B]" aria-hidden="true" />
-                  <span className="break-all">sidharth.kumar.28n@jaipuria.ac.in</span>
+                  <span className="break-all">{ENQUIRY_EMAIL}</span>
                 </a>
               </li>
               <li>
                 <a
-                  href="tel:+917903079042"
+                  href={`tel:${ENQUIRY_WHATSAPP_DISPLAY.replace(/\s+/g, '')}`}
                   className="inline-flex items-center gap-2 font-medium text-[#D8D0E8] transition-colors hover:text-[#FACC15]"
                 >
                   <Phone className="h-4 w-4 shrink-0 text-[#14B8A6]" aria-hidden="true" />
-                  <span>+91 7903079042</span>
+                  <span>{ENQUIRY_WHATSAPP_DISPLAY}</span>
                 </a>
               </li>
               <li className="pt-1">
                 <a
-                  href="https://wa.me/917903079042?text=Hi%20Safar%20Unscripted!%20I%20want%20to%20enquire%20about%20a%20trip."
+                  href={footerWhatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#10B981] to-[#14B8A6] px-4 py-2 text-xs font-extrabold text-[#140E24] shadow-md transition-all hover:brightness-110"
@@ -145,7 +155,7 @@ export default function Footer({
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#FFFBF2]/15 pt-6 text-xs text-[#D8D0E8] sm:flex-row">
+        <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-[#FFFBF2]/15 pt-5 text-xs text-[#D8D0E8] sm:flex-row">
           <p>© {new Date().getFullYear()} Safar Unscripted. Travel collective open to all explorers.</p>
           <div className="flex flex-wrap items-center gap-4">
             <span>Zero hidden costs • Strict 9-destination catalog</span>

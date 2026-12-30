@@ -1,15 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  ArrowLeft,
+  ArrowRight,
+  Compass,
   MessageCircle,
-  Send,
   Sparkles,
+  Users,
   X,
 } from 'lucide-react';
 import { TRIPS } from '../data/tripsData';
 import {
-  generateTravelAgentReply,
-  QUICK_REPLY_CHIPS,
+  getDestinationGuideQuestions,
+  HOME_GUIDE_TOPICS,
+  resolveGuidePromptToQuestion,
 } from '../utils/travelAgentEngine';
 import SafeImage from './SafeImage';
 
@@ -145,7 +149,7 @@ const CHARACTER_CONFIG = {
   '12-jyotirlinga': {
     image: '/characters/12-jyotirlinga.png',
     alt: 'Devotee performing glowing brass diya aarti',
-    greeting: 'Ask me about Jyotirlinga!',
+    greeting: 'Ask me about 12 Jyotirlinga!',
     guideName: '12 Jyotirlinga Guide',
     badgeStyle:
       'bg-gradient-to-r from-[#FACC15] to-[#F59E0B] text-[#140E24] font-extrabold border border-[#E11D48]/45 shadow-[#F59E0B]/30',
@@ -188,14 +192,14 @@ function CharacterOverlayEffects({ effect }) {
         <motion.span
           animate={{ y: [0, -18, 0], opacity: [0.45, 1, 0.45], rotate: [-10, 12, -10] }}
           transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute top-6 left-2 text-lg font-extrabold text-[#FACC15] drop-shadow"
+          className="absolute top-4 left-1 text-base font-extrabold text-[#FACC15] drop-shadow sm:top-6 sm:left-2 sm:text-lg"
         >
           ♪
         </motion.span>
         <motion.span
           animate={{ y: [0, -22, 0], opacity: [0.45, 1, 0.45], rotate: [12, -10, 12] }}
           transition={{ duration: 3, delay: 0.5, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute top-3 right-3 text-xl font-extrabold text-[#E11D74] drop-shadow"
+          className="absolute top-2 right-2 text-lg font-extrabold text-[#E11D74] drop-shadow sm:top-3 sm:right-3 sm:text-xl"
         >
           ♫
         </motion.span>
@@ -215,7 +219,7 @@ function CharacterOverlayEffects({ effect }) {
           aria-hidden="true"
           animate={{ scale: [0.92, 1.12, 0.95], opacity: [0.4, 0.7, 0.4] }}
           transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
-          className="pointer-events-none absolute right-2 bottom-4 z-0 h-14 w-14 rounded-full bg-[#F59E0B]/45 blur-lg"
+          className="pointer-events-none absolute right-2 bottom-4 z-0 h-12 w-12 rounded-full bg-[#F59E0B]/45 blur-lg sm:h-14 sm:w-14"
         />
       </>
     );
@@ -236,7 +240,7 @@ function CharacterOverlayEffects({ effect }) {
             style={{ left: s.left, top: s.top }}
             animate={{ y: [0, 24], rotate: [0, 45], opacity: [0, 0.95, 0] }}
             transition={{ duration: 2.5, delay: s.d, repeat: Infinity, ease: 'easeOut' }}
-            className={`absolute h-2 w-2.5 rounded-xs shadow-[0_0_6px_rgba(245,158,11,0.8)] ${confettiColors[idx % confettiColors.length]}`}
+            className={`absolute h-2 w-2 rounded-xs shadow-[0_0_6px_rgba(245,158,11,0.8)] ${confettiColors[idx % confettiColors.length]}`}
           />
         ))}
       </div>
@@ -256,7 +260,7 @@ function CharacterOverlayEffects({ effect }) {
             style={{ left: p.left, top: p.top }}
             animate={{ y: [0, 26], rotate: [0, 65], opacity: [0, 0.95, 0] }}
             transition={{ duration: 2.8, delay: p.d, repeat: Infinity, ease: 'easeOut' }}
-            className="absolute h-2.5 w-3.5 rounded-full bg-[#E11D74] shadow-[0_0_6px_rgba(225,29,116,0.7)]"
+            className="absolute h-2 w-3 rounded-full bg-[#E11D74] shadow-[0_0_6px_rgba(225,29,116,0.7)]"
           />
         ))}
       </div>
@@ -269,12 +273,12 @@ function CharacterOverlayEffects({ effect }) {
         <motion.span
           animate={{ scale: [0.65, 1.9], opacity: [0.85, 0] }}
           transition={{ duration: 1.9, repeat: Infinity, ease: 'easeOut' }}
-          className="block h-10 w-10 rounded-full border-2 border-[#FACC15]"
+          className="block h-8 w-8 rounded-full border-2 border-[#FACC15] sm:h-10 sm:w-10"
         />
         <motion.span
           animate={{ scale: [0.65, 2.2], opacity: [0.7, 0] }}
           transition={{ duration: 1.9, delay: 0.55, repeat: Infinity, ease: 'easeOut' }}
-          className="absolute inset-0 block h-10 w-10 rounded-full border border-[#F59E0B]"
+          className="absolute inset-0 block h-8 w-8 rounded-full border border-[#F59E0B] sm:h-10 sm:w-10"
         />
       </div>
     );
@@ -289,12 +293,12 @@ function CharacterOverlayEffects({ effect }) {
         <motion.span
           animate={{ scale: [0.65, 1.9], opacity: [0.85, 0] }}
           transition={{ duration: 1.8, repeat: Infinity, ease: 'easeOut' }}
-          className="block h-11 w-11 rounded-full border-2 border-[#FACC15]"
+          className="block h-9 w-9 rounded-full border-2 border-[#FACC15] sm:h-11 sm:w-11"
         />
         <motion.span
           animate={{ scale: [0.65, 2.2], opacity: [0.7, 0] }}
           transition={{ duration: 1.8, delay: 0.55, repeat: Infinity, ease: 'easeOut' }}
-          className="absolute inset-0 block h-11 w-11 rounded-full border border-[#E11D48]"
+          className="absolute inset-0 block h-9 w-9 rounded-full border border-[#E11D48] sm:h-11 sm:w-11"
         />
         <motion.div
           animate={{ scale: [0.9, 1.15, 0.9], opacity: [0.4, 0.72, 0.4] }}
@@ -322,40 +326,17 @@ function renderBoldSegments(line) {
   });
 }
 
-function buildWelcomeMessage(tripId) {
-  if (tripId) {
-    const trip = TRIPS.find((t) => t.id === tripId);
-    if (trip) {
-      return {
-        id: `welcome-${tripId}`,
-        role: 'agent',
-        text: `Namaste! I know everything about **${trip.title}** (${trip.duration}) and all 9 Safar Unscripted trips. Tap a topic below or ask me anything!`,
-        tripId,
-        showActions: false,
-      };
-    }
-  }
-  return {
-    id: 'welcome-home',
-    role: 'agent',
-    text: 'Namaste! I am your **Safar Travel Guide**. Ask me anything about our 9 curated destinations — best seasons, itineraries, altitude, packing, or pricing!',
-    tripId: null,
-    showActions: false,
-  };
-}
-
 export default function HeritageCharacterStage({
   tripId,
   onOpenEnquiry,
+  onOpenCommunity,
   guidePromptRequest,
 }) {
   const [minimized, setMinimized] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [hopKey, setHopKey] = useState(0);
-  const [inputValue, setInputValue] = useState('');
-  const [messages, setMessages] = useState(() => [buildWelcomeMessage(tripId)]);
-  const messagesEndRef = useRef(null);
-  const inputRef = useRef(null);
+  const [activeTopicId, setActiveTopicId] = useState(HOME_GUIDE_TOPICS[0].id);
+  const [selectedQa, setSelectedQa] = useState(null);
 
   const activeTrip = tripId ? TRIPS.find((t) => t.id === tripId) || null : null;
   const config = (tripId && CHARACTER_CONFIG[tripId]) || HOME_CONFIG;
@@ -363,51 +344,36 @@ export default function HeritageCharacterStage({
     ? `Ask me anything about ${activeTrip.title}!`
     : config.greeting;
 
+  const destinationQuestions = activeTrip ? getDestinationGuideQuestions(activeTrip.id) : [];
+  const activeHomeTopic =
+    HOME_GUIDE_TOPICS.find((t) => t.id === activeTopicId) || HOME_GUIDE_TOPICS[0];
+
   useEffect(() => {
     setMinimized(false);
     setHopKey(0);
-    setMessages([buildWelcomeMessage(tripId)]);
+    setSelectedQa(null);
+    setActiveTopicId(HOME_GUIDE_TOPICS[0].id);
   }, [tripId]);
 
   useEffect(() => {
-    if (!guidePromptRequest?.prompt) return;
+    if (!guidePromptRequest?.prompt || !tripId) return;
+    const matched = resolveGuidePromptToQuestion(guidePromptRequest.prompt, tripId);
+    if (!matched) return;
     setMinimized(false);
     setChatOpen(true);
-    setInputValue(guidePromptRequest.prompt);
+    setSelectedQa({
+      question: matched.label,
+      ...matched.getAnswer(),
+    });
     setHopKey((k) => k + 1);
-    const timer = setTimeout(() => {
-      inputRef.current?.focus();
-    }, 150);
-    return () => clearTimeout(timer);
-  }, [guidePromptRequest]);
+  }, [guidePromptRequest, tripId]);
 
-  useEffect(() => {
-    if (chatOpen) {
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, [messages, chatOpen]);
-
-  const sendQuestion = (questionText) => {
-    const trimmed = questionText.trim();
-    if (!trimmed) return;
-
-    const userMsg = {
-      id: `user-${Date.now()}-${Math.random()}`,
-      role: 'user',
-      text: trimmed,
-    };
-
-    const reply = generateTravelAgentReply(trimmed, tripId);
-    const agentMsg = {
-      id: `agent-${Date.now()}-${Math.random()}`,
-      role: 'agent',
-      text: reply.text,
-      tripId: reply.tripId,
-      showActions: reply.showActions,
-    };
-
-    setMessages((prev) => [...prev, userMsg, agentMsg]);
-    setInputValue('');
+  const handleSelectQuestion = (item) => {
+    const answer = item.getAnswer();
+    setSelectedQa({
+      question: item.label,
+      ...answer,
+    });
     setHopKey((k) => k + 1);
   };
 
@@ -416,12 +382,8 @@ export default function HeritageCharacterStage({
     setChatOpen((prev) => !prev);
   };
 
-  const whatsappDirectUrl = `https://wa.me/917903079042?text=${encodeURIComponent(
-    `Hi Safar Unscripted! I have a question${activeTrip ? ` about ${activeTrip.title}` : ''}.`
-  )}`;
-
   return (
-    <div className="pointer-events-none fixed right-4 bottom-24 z-40 flex flex-col items-end sm:right-6">
+    <div className="pointer-events-none fixed right-3 bottom-20 z-40 flex flex-col items-end sm:right-6 sm:bottom-24">
       <AnimatePresence>
         {chatOpen && !minimized && (
           <motion.div
@@ -432,13 +394,13 @@ export default function HeritageCharacterStage({
             transition={{ type: 'spring', stiffness: 280, damping: 24 }}
             role="dialog"
             aria-label={config.guideName}
-            className="pointer-events-auto mb-3 flex max-h-[70vh] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-3xl border border-[#FFFBF2]/20 bg-[#1F1736]/95 text-[#FFFBF2] shadow-2xl shadow-black/60 backdrop-blur-xl sm:w-[375px]"
+            className="pointer-events-auto mb-3 flex max-h-[72vh] w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-3xl border border-[#FFFBF2]/20 bg-[#1F1736]/95 text-[#FFFBF2] shadow-2xl shadow-black/60 backdrop-blur-xl sm:w-[390px]"
           >
             {/* Heritage Top Accent Strip */}
             <div className="heritage-strip shrink-0" aria-hidden="true" />
 
-            {/* Chat Header */}
-            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#FFFBF2]/15 bg-[#140E24]/80 px-4 py-3">
+            {/* Guide Header */}
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#FFFBF2]/15 bg-[#140E24]/85 px-4 py-3">
               <div className="flex items-center gap-2.5">
                 <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[#F59E0B]/40 bg-[#1F1736]">
                   <SafeImage
@@ -452,9 +414,11 @@ export default function HeritageCharacterStage({
                   <p className="font-display text-sm font-extrabold text-[#FFFBF2]">
                     {config.guideName}
                   </p>
-                  <p className="flex items-center gap-1 text-[11px] font-medium text-[#14B8A6]">
+                  <p className="flex items-center gap-1.5 text-[11px] font-medium text-[#14B8A6]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" aria-hidden="true" />
-                    All 9 Trips • Instant Answers
+                    {activeTrip
+                      ? `${activeTrip.title} • Verified Details`
+                      : 'All 9 Destinations • Verified Details'}
                   </p>
                 </div>
               </div>
@@ -462,106 +426,164 @@ export default function HeritageCharacterStage({
               <button
                 type="button"
                 onClick={() => setChatOpen(false)}
-                aria-label="Close travel guide chat"
+                aria-label="Close travel guide"
                 className="cursor-pointer rounded-full p-1.5 text-[#D8D0E8] transition-colors hover:bg-[#1F1736] hover:text-[#FFFBF2]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
-            {/* Quick-Reply Chips */}
-            <div className="shrink-0 border-b border-[#FFFBF2]/10 bg-[#140E24]/45 px-3 py-2.5">
-              <div className="flex flex-wrap gap-1.5">
-                {QUICK_REPLY_CHIPS.map((chip) => (
-                  <button
-                    key={chip}
-                    type="button"
-                    onClick={() => sendQuestion(chip)}
-                    className="cursor-pointer rounded-full border border-[#FFFBF2]/15 bg-[#1F1736]/80 px-2.5 py-1 text-[11px] font-semibold text-[#FFFBF2] transition-colors hover:border-[#F59E0B] hover:bg-[#F59E0B]/20 hover:text-[#FACC15]"
-                  >
-                    {chip}
-                  </button>
-                ))}
-              </div>
-            </div>
+            {/* Body: Either Selected Answer View OR Organized Topic/Question Picker */}
+            <div className="min-h-[210px] flex-1 overflow-y-auto px-4 py-3.5 text-xs">
+              {selectedQa ? (
+                <div className="space-y-3">
+                  {/* Question Bubble */}
+                  <div className="flex justify-end">
+                    <div className="max-w-[90%] rounded-2xl rounded-br-sm bg-gradient-to-r from-[#F59E0B] to-[#E11D74] px-3.5 py-2 font-semibold text-[#FFFBF2] shadow-sm">
+                      {selectedQa.question}
+                    </div>
+                  </div>
 
-            {/* Message History */}
-            <div className="min-h-[190px] flex-1 space-y-3 overflow-y-auto px-4 py-3 text-xs">
-              {messages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={`flex flex-col ${
-                    msg.role === 'user' ? 'items-end' : 'items-start'
-                  }`}
-                >
-                  <div
-                    className={`max-w-[90%] space-y-1.5 rounded-2xl px-3.5 py-2.5 leading-relaxed ${
-                      msg.role === 'user'
-                        ? 'rounded-br-sm bg-gradient-to-r from-[#F59E0B] to-[#E11D74] font-semibold text-[#FFFBF2] shadow-sm'
-                        : 'rounded-bl-sm border border-[#FFFBF2]/15 bg-[#140E24]/80 text-[#FFFBF2]'
-                    }`}
-                  >
-                    {msg.text.split('\n').map((line, i) => (
+                  {/* Real Data Answer Card */}
+                  <div className="space-y-1.5 rounded-2xl rounded-bl-sm border border-[#FFFBF2]/15 bg-[#140E24]/85 px-3.5 py-3 leading-relaxed text-[#FFFBF2]">
+                    {selectedQa.text.split('\n').map((line, i) => (
                       <p key={i}>{renderBoldSegments(line)}</p>
                     ))}
+                  </div>
 
-                    {msg.showActions && (
-                      <div className="flex flex-wrap gap-2 pt-2">
-                        {onOpenEnquiry && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setChatOpen(false);
-                              onOpenEnquiry(msg.tripId || tripId || 'sar-pass-trek');
-                            }}
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#E11D74] px-3 py-1.5 text-[11px] font-bold text-[#FFFBF2] shadow-sm transition hover:brightness-110"
-                          >
-                            <Sparkles className="h-3 w-3" aria-hidden="true" />
-                            <span>Open Enquiry Form</span>
-                          </button>
-                        )}
-                        <a
-                          href={whatsappDirectUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-[#10B981] to-[#14B8A6] px-3 py-1.5 text-[11px] font-extrabold text-[#140E24] shadow-sm transition hover:brightness-110"
-                        >
-                          <MessageCircle className="h-3 w-3" aria-hidden="true" />
-                          <span>Chat on WhatsApp</span>
-                        </a>
-                      </div>
+                  {/* Navigation Back to Topics / Questions */}
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedQa(null)}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#14B8A6]/45 bg-[#14B8A6]/15 px-3.5 py-1.5 text-[11px] font-bold text-[#14B8A6] transition hover:bg-[#14B8A6] hover:text-[#140E24]"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{activeTrip ? 'More Questions' : 'Back to Topics'}</span>
+                    </button>
+
+                    {selectedQa.showActions && onOpenEnquiry && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setChatOpen(false);
+                          onOpenEnquiry(selectedQa.tripId || tripId || 'sar-pass-trek');
+                        }}
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#E11D74] px-3.5 py-1.5 text-[11px] font-bold text-[#FFFBF2] shadow-sm transition hover:brightness-110"
+                      >
+                        <Sparkles className="h-3 w-3" aria-hidden="true" />
+                        <span>Open Enquiry</span>
+                      </button>
                     )}
                   </div>
                 </div>
-              ))}
-              <div ref={messagesEndRef} />
+              ) : activeTrip ? (
+                /* Destination-Scoped 6 Questions */
+                <div className="space-y-2.5">
+                  <div className="rounded-2xl border border-[#FFFBF2]/10 bg-[#140E24]/65 px-3.5 py-2.5 text-[#D8D0E8]">
+                    Tap any guide topic for{' '}
+                    <strong className="font-bold text-[#FACC15]">{activeTrip.title}</strong> (
+                    {activeTrip.duration}):
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-2">
+                    {destinationQuestions.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleSelectQuestion(item)}
+                        className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-[#FFFBF2]/15 bg-[#140E24]/75 px-3.5 py-2.5 text-left transition-all hover:border-[#F59E0B]/70 hover:bg-[#140E24]"
+                      >
+                        <div className="min-w-0">
+                          <span className="block text-[10px] font-extrabold tracking-wider text-[#14B8A6] uppercase">
+                            {item.category}
+                          </span>
+                          <span className="mt-0.5 block text-xs font-semibold text-[#FFFBF2]">
+                            {item.label}
+                          </span>
+                        </div>
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#F59E0B]" aria-hidden="true" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                /* Homepage Categorized Topics & Questions */
+                <div className="space-y-3">
+                  {/* Category Tabs */}
+                  <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
+                    {HOME_GUIDE_TOPICS.map((topic) => {
+                      const active = topic.id === activeHomeTopic.id;
+                      return (
+                        <button
+                          key={topic.id}
+                          type="button"
+                          onClick={() => setActiveTopicId(topic.id)}
+                          className={`shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-bold transition-all ${
+                            active
+                              ? 'bg-gradient-to-r from-[#E11D74] via-[#F59E0B] to-[#10B981] text-[#FFFBF2] shadow-sm'
+                              : 'border border-[#FFFBF2]/15 bg-[#140E24]/75 text-[#D8D0E8] hover:border-[#F59E0B]/50 hover:text-[#FFFBF2]'
+                          }`}
+                        >
+                          {topic.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Clickable Questions under Active Topic */}
+                  <div className="grid grid-cols-1 gap-2">
+                    {activeHomeTopic.questions.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleSelectQuestion(item)}
+                        className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-[#FFFBF2]/15 bg-[#140E24]/75 px-3.5 py-2.5 text-left text-xs font-semibold text-[#FFFBF2] transition-all hover:border-[#10B981]/70 hover:bg-[#140E24]"
+                      >
+                        <span className="min-w-0">{item.label}</span>
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#14B8A6]" aria-hidden="true" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
-            {/* Free-Text Input Bar */}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                sendQuestion(inputValue);
-              }}
-              className="flex shrink-0 items-center gap-2 border-t border-[#FFFBF2]/15 bg-[#140E24]/85 px-3 py-2.5"
-            >
-              <input
-                ref={inputRef}
-                type="text"
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                placeholder="Ask about any of our 9 trips..."
-                aria-label="Ask the travel guide a question"
-                className="min-w-0 flex-1 rounded-xl border border-[#FFFBF2]/15 bg-[#1F1736] px-3 py-2 text-xs text-[#FFFBF2] placeholder:text-[#D8D0E8]/60 focus:border-[#F59E0B] focus:outline-none"
-              />
-              <button
-                type="submit"
-                aria-label="Send message"
-                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#E11D74] text-[#FFFBF2] shadow-sm transition hover:brightness-110"
-              >
-                <Send className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </form>
+            {/* Clean Footer Prompt + Real Next-Step Actions (No Free-Text Input) */}
+            <div className="shrink-0 space-y-2 border-t border-[#FFFBF2]/15 bg-[#140E24]/90 px-3.5 py-3">
+              <p className="flex items-center justify-center gap-1.5 text-[10px] font-bold tracking-wider text-[#D8D0E8]/80 uppercase">
+                <Compass className="h-3 w-3 text-[#14B8A6]" aria-hidden="true" />
+                <span>Pick a question above</span>
+              </p>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {onOpenEnquiry && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setChatOpen(false);
+                      onOpenEnquiry(selectedQa?.tripId || tripId || 'sar-pass-trek');
+                    }}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#E11D74] px-3 py-2 text-[11px] font-bold text-[#FFFBF2] shadow-sm transition hover:brightness-110"
+                  >
+                    <span>Have a custom question? Open Enquiry →</span>
+                  </button>
+                )}
+                {onOpenCommunity && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setChatOpen(false);
+                      onOpenCommunity(tripId || 'sar-pass-trek');
+                    }}
+                    className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-xl border border-[#14B8A6]/45 bg-[#14B8A6]/15 px-3 py-2 text-[11px] font-bold text-[#14B8A6] transition hover:bg-[#14B8A6] hover:text-[#140E24]"
+                  >
+                    <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Community Hub</span>
+                  </button>
+                )}
+              </div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -578,9 +600,12 @@ export default function HeritageCharacterStage({
               setMinimized(false);
               setChatOpen(true);
             }}
-            className={`pointer-events-auto cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-extrabold shadow-lg ${config.badgeStyle}`}
+            aria-label={bubbleGreeting}
+            className={`pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold shadow-lg ${config.badgeStyle}`}
           >
-            {bubbleGreeting}
+            <MessageCircle className="h-3.5 w-3.5 sm:hidden" aria-hidden="true" />
+            <span className="sm:hidden">Guide</span>
+            <span className="hidden sm:inline">{bubbleGreeting}</span>
           </motion.button>
         ) : (
           <motion.div
@@ -599,23 +624,23 @@ export default function HeritageCharacterStage({
                 setMinimized(true);
               }}
               aria-label="Minimize travel guide character"
-              className="absolute -top-1 right-0 z-30 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-[#F59E0B]/35 bg-[#1F1736]/75 text-[#FFFBF2] backdrop-blur-xs transition hover:bg-gradient-to-r hover:from-[#F59E0B] hover:to-[#E11D74]"
+              className="absolute -top-1 right-0 z-30 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-[#F59E0B]/35 bg-[#1F1736]/80 text-[#FFFBF2] backdrop-blur-xs transition hover:bg-gradient-to-r hover:from-[#F59E0B] hover:to-[#E11D74]"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
 
-            {/* Inviting Speech Bubble Pill */}
+            {/* Speech Bubble Pill: Hidden on small mobile so it collapses cleanly to compact 3D avatar */}
             <motion.button
               type="button"
               onClick={handleToggleChat}
               animate={{ y: [0, -2, 0] }}
               transition={{ duration: 2.3, repeat: Infinity, ease: 'easeInOut' }}
-              className={`z-20 -mb-2 max-w-[220px] cursor-pointer truncate rounded-full px-3 py-1 text-[11px] font-extrabold tracking-wide shadow-lg transition hover:scale-105 ${config.badgeStyle}`}
+              className={`z-20 -mb-2 hidden max-w-[220px] cursor-pointer truncate rounded-full px-3 py-1 text-[11px] font-extrabold tracking-wide shadow-lg transition hover:scale-105 sm:inline-block ${config.badgeStyle}`}
             >
               {chatOpen ? 'Close Guide' : bubbleGreeting}
             </motion.button>
 
-            {/* Existing 3D-Clay Character PNG Animated Directly on Scene */}
+            {/* 3D Character Avatar Button */}
             <motion.button
               type="button"
               onClick={handleToggleChat}
@@ -623,7 +648,7 @@ export default function HeritageCharacterStage({
               whileTap={{ scale: 0.94, y: -14 }}
               aria-label={`${bubbleGreeting} — ${config.alt}`}
               aria-expanded={chatOpen}
-              className="relative cursor-pointer focus:outline-none"
+              className="relative cursor-pointer rounded-full focus:outline-none sm:rounded-none"
             >
               <motion.div
                 key={hopKey}
@@ -648,8 +673,15 @@ export default function HeritageCharacterStage({
                   alt={config.alt}
                   width="155"
                   height="155"
-                  className="relative z-10 h-[145px] w-auto object-contain drop-shadow-[0_14px_20px_rgba(20,14,36,0.45)] sm:h-[158px]"
+                  className="relative z-10 h-[82px] w-auto object-contain drop-shadow-[0_12px_18px_rgba(20,14,36,0.5)] sm:h-[155px]"
                 />
+                {/* Compact mobile chat dot badge (replaces tall pill text on < sm) */}
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-1 left-0 z-20 flex h-6 w-6 items-center justify-center rounded-full border border-white/30 bg-gradient-to-r from-[#E11D74] via-[#F59E0B] to-[#10B981] text-[#FFFBF2] shadow-md sm:hidden"
+                >
+                  <MessageCircle className="h-3 w-3" />
+                </span>
               </motion.div>
             </motion.button>
 
@@ -658,7 +690,7 @@ export default function HeritageCharacterStage({
               aria-hidden="true"
               animate={{ scaleX: [0.94, 1.06, 0.94] }}
               transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-              className="-mt-2.5 h-3.5 w-24 rounded-full bg-[#140E24]/60 blur-sm"
+              className="-mt-2 h-2.5 w-16 rounded-full bg-[#140E24]/60 blur-sm sm:-mt-2.5 sm:h-3.5 sm:w-24"
             />
           </motion.div>
         )}

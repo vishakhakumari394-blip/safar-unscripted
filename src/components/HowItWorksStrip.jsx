@@ -12,7 +12,13 @@ import SectionTitle from './SectionTitle';
 
 const STEP_ICONS = [UserCheck, Compass, Users, CalendarCheck, Camera];
 
-export default function HowItWorksStrip({ onOpenAuthModal }) {
+export default function HowItWorksStrip({
+  studentUser = null,
+  onOpenAuthModal,
+  onExploreTrips,
+}) {
+  const firstName = studentUser?.name ? studentUser.name.trim().split(/\s+/)[0] : '';
+
   return (
     <section
       aria-labelledby="how-it-works-heading"
@@ -41,14 +47,25 @@ export default function HowItWorksStrip({ onOpenAuthModal }) {
             />
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenAuthModal}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#E11D74] px-5 py-2.5 text-sm font-bold text-[#FFFBF2] shadow-lg shadow-[#E11D74]/30 transition-all hover:from-[#E11D74] hover:to-[#FACC15] hover:text-[#140E24]"
-          >
-            <span>Sign In / Join</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </button>
+          {studentUser ? (
+            <button
+              type="button"
+              onClick={onExploreTrips}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#14B8A6] to-[#10B981] px-5 py-2.5 text-sm font-bold text-[#140E24] shadow-lg shadow-[#10B981]/25 transition-all hover:brightness-110"
+            >
+              <span>{firstName ? `Signed In as ${firstName}` : 'Explore Trips'}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenAuthModal}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#E11D74] px-5 py-2.5 text-sm font-bold text-[#FFFBF2] shadow-lg shadow-[#E11D74]/30 transition-all hover:from-[#E11D74] hover:to-[#FACC15] hover:text-[#140E24]"
+            >
+              <span>Sign In / Join</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
         {/* Frosted Alpenglow Violet Step Cards */}
