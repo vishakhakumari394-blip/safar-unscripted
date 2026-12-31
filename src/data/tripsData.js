@@ -1686,40 +1686,23 @@ export const HOW_IT_WORKS_STEPS = [
   },
 ];
 
-export const COMMUNITY_CIRCLES = [
-  {
-    slug: 'delhi-ncr-north',
-    name: 'Delhi NCR & North Explorers',
-    description:
-      'Pooled overnight Volvo coordination, Delhi/Chandigarh meetups, and pre-trip orientation.',
-    tripId: 'sar-pass-trek',
-    linkedTripIds: ['sar-pass-trek', 'manali'],
-  },
-  {
-    slug: 'himalayan-overland',
-    name: 'Himalayan Overland Circle',
-    description:
-      'All-season cold desert overland routes, alpine lake drives, and stargazing prep.',
-    tripId: 'spiti',
-    linkedTripIds: ['spiti', 'chandrataal-lake', 'sikkim'],
-  },
-  {
-    slug: 'ganga-nepal-trek',
-    name: 'Ganga–Nepal Trekking Squad',
-    description:
-      'Himalayan temple trails, Gorakhpur–Pokhara cross-border transit, and trek readiness.',
-    tripId: 'abc-trek',
-    linkedTripIds: ['abc-trek', 'panch-kedar-darshan', '12-jyotirlinga'],
-  },
-  {
-    slug: 'royal-heritage-desert',
-    name: 'Royal Heritage & Desert Club',
-    description:
-      'Heritage fort circuits, folk evenings, and Thar Desert stargazing groups.',
-    tripId: 'rajasthan',
-    linkedTripIds: ['rajasthan'],
-  },
-];
+export const DESTINATION_COMMUNITIES = (() => {
+  const seen = new Set();
+  const rooms = [];
+  for (const trip of TRIPS) {
+    const slug = String(trip.id || '').trim();
+    if (!slug || seen.has(slug)) continue;
+    seen.add(slug);
+    rooms.push({
+      slug,
+      tripId: trip.id,
+      tripTitle: trip.title,
+      name: `${trip.title} Community`,
+      description: `${trip.subtitle} • ${trip.duration} • ${trip.bestSeason}`,
+    });
+  }
+  return rooms;
+})();
 
 export const DIETARY_PREFERENCES = [
   'Indian Vegetarian (Default)',

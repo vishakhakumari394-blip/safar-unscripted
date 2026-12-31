@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
+  ArrowUpRight,
   Loader2,
   Lock,
   LogIn,
@@ -13,7 +14,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { COMMUNITY_CIRCLES, TRIPS } from '../data/tripsData';
+import { DESTINATION_COMMUNITIES, TRIPS } from '../data/tripsData';
 import { supabase } from '../lib/supabase';
 
 const AVATAR_GRADIENTS = [
@@ -38,18 +39,17 @@ function getAvatarGradient(name = '') {
   return AVATAR_GRADIENTS[Math.abs(hash) % AVATAR_GRADIENTS.length];
 }
 
-function resolveCircleSlug(initialTripId) {
-  if (!initialTripId) return COMMUNITY_CIRCLES[0].slug;
-  const bySlug = COMMUNITY_CIRCLES.find((c) => c.slug === initialTripId);
-  if (bySlug) return bySlug.slug;
-  const byTrip = COMMUNITY_CIRCLES.find((c) => c.linkedTripIds.includes(initialTripId));
-  return byTrip ? byTrip.slug : COMMUNITY_CIRCLES[0].slug;
+function resolveCommunitySlug(initialTripId) {
+  const fallbackSlug = DESTINATION_COMMUNITIES[0]?.slug || TRIPS[0]?.id || 'spiti';
+  if (!initialTripId) return fallbackSlug;
+  const match = DESTINATION_COMMUNITIES.find((c) => c.slug === initialTripId);
+  return match ? match.slug : fallbackSlug;
 }
 
 function buildEmptyCounts() {
   const counts = {};
-  for (const circle of COMMUNITY_CIRCLES) {
-    counts[circle.slug] = 0;
+  for (const community of DESTINATION_COMMUNITIES) {
+    counts[community.slug] = 0;
   }
   return counts;
 }
@@ -75,7 +75,7 @@ function getSafeAuthorName(user) {
 export default function CommunityHub({
   isOpen,
   onClose,
-  initialTripId = 'sar-pass-trek',
+  initialTripId = TRIPS[0]?.id || 'spiti',
   user = null,
   onOpenAuthModal,
   onSelectTrip,
@@ -83,7 +83,7 @@ export default function CommunityHub({
   const dialogRef = useRef(null);
   const chatEndRef = useRef(null);
 
-  const [activeSlug, setActiveSlug] = useState(() => resolveCircleSlug(initialTripId));
+  const [activeSlug, setActiveSlug] = useState(() => resolveCommunitySlug(initialTripId));
   const [memberCounts, setMemberCounts] = useState(buildEmptyCounts);
   const [joinedSlugs, setJoinedSlugs] = useState(() => new Set());
   const [messages, setMessages] = useState([]);
@@ -96,17 +96,19 @@ export default function CommunityHub({
   const [deletingMessageId, setDeletingMessageId] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
 
-  const activeCircle = useMemo(
-    () => COMMUNITY_CIRCLES.find((c) => c.slug === activeSlug) || COMMUNITY_CIRCLES[0],
+  const activeCommunity = useMemo(
+    () =>
+      DESTINATION_COMMUNITIES.find((c) => c.slug === activeSlug) ||
+      DESTINATION_COMMUNITIES[0],
     [activeSlug]
   );
 
-  const isMember = Boolean(user && joinedSlugs.has(activeCircle.slug));
-  const activeMemberCount = memberCounts[activeCircle.slug] ?? 0;
+  const isMember = Boolean(user && activeCommunity && joinedSlugs.has(activeCommunity.slug));
+  const activeMemberCount = activeCommunity ? memberCounts[activeCommunity.slug] ?? 0 : 0;
 
   useEffect(() => {
     if (isOpen && initialTripId) {
-      setActiveSlug(resolveCircleSlug(initialTripId));
+      setActiveSlug(resolveCommunitySlug(initialTripId));
     }
   }, [isOpen, initialTripId]);
 
@@ -139,9 +141,9 @@ export default function CommunityHub({
           }
         }
       } else if (data && typeof data === 'object') {
-        for (const circle of COMMUNITY_CIRCLES) {
-          if (circle.slug in data) {
-            nextCounts[circle.slug] = Number(data[circle.slug]) || 0;
+        for (const community of DESTINATION_COMMUNITIES) {
+          if (community.slug in data) {
+            nextCounts[community.slug] = Number(data[community.slug]) || 0;
           }
         }
       }
@@ -166,7 +168,7 @@ export default function CommunityHub({
 
       if (error) {
         console.error('Failed to check community membership:', error);
-        setErrorMessage(error.message || 'Could not verify circle membership.');
+        setErrorMessage(error.message || 'Could not verify community membership.');
         return;
       }
 
@@ -174,35 +176,36 @@ export default function CommunityHub({
       setJoinedSlugs(slugs);
     } catch (err) {
       console.error('Exception checking community membership:', err);
-      setErrorMessage(err?.message || 'Could not verify circle membership.');
+      setErrorMessage(err?.message || 'Could not verify community membership.');
     } finally {
       setIsLoadingMembership(false);
     }
   }, [user?.id]);
 
   const fetchMessages = useCallback(async () => {
+    if (!activeCommunity) return;
     setIsLoadingMessages(true);
     try {
       const { data, error } = await supabase
         .from('community_messages')
         .select('id, community_slug, user_id, author_name, content, created_at')
-        .eq('community_slug', activeCircle.slug)
+        .eq('community_slug', activeCommunity.slug)
         .order('created_at', { ascending: true });
 
       if (error) {
         console.error('Failed to load community messages:', error);
-        setErrorMessage(error.message || 'Could not load lounge messages.');
+        setErrorMessage(error.message || 'Could not load community messages.');
         return;
       }
 
       setMessages(data || []);
     } catch (err) {
       console.error('Exception loading community messages:', err);
-      setErrorMessage(err?.message || 'Could not load lounge messages.');
+      setErrorMessage(err?.message || 'Could not load community messages.');
     } finally {
       setIsLoadingMessages(false);
     }
-  }, [activeCircle.slug]);
+  }, [activeCommunity]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -212,19 +215,19 @@ export default function CommunityHub({
   }, [isOpen, fetchMemberCounts, fetchMembership]);
 
   useEffect(() => {
-    if (!isOpen) return undefined;
+    if (!isOpen || !activeCommunity) return undefined;
     setErrorMessage('');
     fetchMessages();
 
     const channel = supabase
-      .channel(`community-messages-${activeCircle.slug}`)
+      .channel(`community-messages-${activeCommunity.slug}`)
       .on(
         'postgres_changes',
         {
           event: '*',
           schema: 'public',
           table: 'community_messages',
-          filter: `community_slug=eq.${activeCircle.slug}`,
+          filter: `community_slug=eq.${activeCommunity.slug}`,
         },
         () => {
           fetchMessages();
@@ -235,7 +238,7 @@ export default function CommunityHub({
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [isOpen, activeCircle.slug, fetchMessages]);
+  }, [isOpen, activeCommunity, fetchMessages]);
 
   useEffect(() => {
     if (isOpen && messages.length > 0) {
@@ -256,8 +259,8 @@ export default function CommunityHub({
     onOpenAuthModal?.();
   };
 
-  const handleJoinCircle = async () => {
-    if (!user?.id) {
+  const handleJoinCommunity = async () => {
+    if (!user?.id || !activeCommunity) {
       handleSignInClick();
       return;
     }
@@ -266,27 +269,27 @@ export default function CommunityHub({
     setIsMutatingMembership(true);
     try {
       const { error } = await supabase.from('community_members').insert({
-        community_slug: activeCircle.slug,
+        community_slug: activeCommunity.slug,
         user_id: user.id,
       });
 
       if (error) {
-        console.error('Join circle failed:', error);
-        setErrorMessage(error.message || `Could not join ${activeCircle.name}.`);
+        console.error('Join community failed:', error);
+        setErrorMessage(error.message || `Could not join ${activeCommunity.name}.`);
         return;
       }
 
       await Promise.all([fetchMembership(), fetchMemberCounts()]);
     } catch (err) {
-      console.error('Join circle exception:', err);
-      setErrorMessage(err?.message || `Could not join ${activeCircle.name}.`);
+      console.error('Join community exception:', err);
+      setErrorMessage(err?.message || `Could not join ${activeCommunity.name}.`);
     } finally {
       setIsMutatingMembership(false);
     }
   };
 
-  const handleLeaveCircle = async () => {
-    if (!user?.id) return;
+  const handleLeaveCommunity = async () => {
+    if (!user?.id || !activeCommunity) return;
 
     setErrorMessage('');
     setIsMutatingMembership(true);
@@ -294,19 +297,19 @@ export default function CommunityHub({
       const { error } = await supabase
         .from('community_members')
         .delete()
-        .eq('community_slug', activeCircle.slug)
+        .eq('community_slug', activeCommunity.slug)
         .eq('user_id', user.id);
 
       if (error) {
-        console.error('Leave circle failed:', error);
-        setErrorMessage(error.message || `Could not leave ${activeCircle.name}.`);
+        console.error('Leave community failed:', error);
+        setErrorMessage(error.message || `Could not leave ${activeCommunity.name}.`);
         return;
       }
 
       await Promise.all([fetchMembership(), fetchMemberCounts()]);
     } catch (err) {
-      console.error('Leave circle exception:', err);
-      setErrorMessage(err?.message || `Could not leave ${activeCircle.name}.`);
+      console.error('Leave community exception:', err);
+      setErrorMessage(err?.message || `Could not leave ${activeCommunity.name}.`);
     } finally {
       setIsMutatingMembership(false);
     }
@@ -314,7 +317,7 @@ export default function CommunityHub({
 
   const handlePostMessage = async (e) => {
     e.preventDefault();
-    if (!user?.id || !isMember) return;
+    if (!user?.id || !isMember || !activeCommunity) return;
 
     const trimmedContent = draftMessage.trim();
     if (!trimmedContent || trimmedContent.length > 1000) return;
@@ -323,7 +326,7 @@ export default function CommunityHub({
     setIsPosting(true);
     try {
       const { error } = await supabase.from('community_messages').insert({
-        community_slug: activeCircle.slug,
+        community_slug: activeCommunity.slug,
         user_id: user.id,
         author_name: getSafeAuthorName(user),
         content: trimmedContent,
@@ -372,11 +375,6 @@ export default function CommunityHub({
     }
   };
 
-  const linkedTrips = useMemo(
-    () => TRIPS.filter((t) => activeCircle.linkedTripIds.includes(t.id)),
-    [activeCircle]
-  );
-
   return (
     <dialog
       ref={dialogRef}
@@ -408,7 +406,9 @@ export default function CommunityHub({
               </h2>
               <p className="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#10B981]">
                 <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
-                <span>Privacy-first traveler circles — phone numbers &amp; emails are never shared.</span>
+                <span>
+                  Privacy-first communities (1 per destination) — phone numbers &amp; emails are never shared.
+                </span>
               </p>
             </div>
           </div>
@@ -447,23 +447,23 @@ export default function CommunityHub({
           </div>
         </div>
 
-        {/* Main Split Layout: 4 Community Circles + Active Circle Lounge */}
+        {/* Main Split Layout: Strict 9 Destination Communities + Active Lounge */}
         <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-          {/* Desktop Sidebar / Mobile Horizontal Room Pills */}
+          {/* Desktop Sidebar / Mobile Horizontal Community Pills (Strictly 9 Destinations) */}
           <aside className="shrink-0 border-b border-[#FFFBF2]/15 bg-[#140E24]/70 md:w-72 md:overflow-y-auto md:border-r md:border-b-0">
             <p className="hidden px-4 pt-4 pb-2 text-[10px] font-extrabold tracking-widest text-[#D8D0E8] uppercase md:block">
-              4 Traveler Circles
+              9 Destination Communities
             </p>
             <div className="flex gap-2 overflow-x-auto px-3 py-2.5 md:flex-col md:px-2.5 md:py-1">
-              {COMMUNITY_CIRCLES.map((circle) => {
-                const active = circle.slug === activeCircle.slug;
-                const count = memberCounts[circle.slug] ?? 0;
-                const joined = Boolean(user && joinedSlugs.has(circle.slug));
+              {DESTINATION_COMMUNITIES.map((community) => {
+                const active = community.slug === activeCommunity?.slug;
+                const count = memberCounts[community.slug] ?? 0;
+                const joined = Boolean(user && joinedSlugs.has(community.slug));
                 return (
                   <button
-                    key={circle.slug}
+                    key={community.slug}
                     type="button"
-                    onClick={() => setActiveSlug(circle.slug)}
+                    onClick={() => setActiveSlug(community.slug)}
                     className={`flex shrink-0 cursor-pointer items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold transition-all ${
                       active
                         ? 'bg-gradient-to-r from-[#F59E0B] to-[#E11D74] text-[#FFFBF2] shadow-md'
@@ -471,7 +471,7 @@ export default function CommunityHub({
                     }`}
                   >
                     <div className="min-w-0">
-                      <span className="block truncate">{circle.name}</span>
+                      <span className="block truncate">{community.tripTitle}</span>
                       {joined && (
                         <span
                           className={`mt-0.5 block text-[10px] font-semibold ${
@@ -495,15 +495,15 @@ export default function CommunityHub({
             </div>
           </aside>
 
-          {/* Active Circle Content */}
+          {/* Active Community Lounge */}
           <div className="flex min-h-0 flex-1 flex-col bg-[#1F1736]/50">
-            {/* Circle Banner & Join / Leave Control */}
+            {/* Community Banner & Join / Leave Control */}
             <div className="shrink-0 border-b border-[#FFFBF2]/15 px-5 py-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-display text-base font-extrabold text-[#FFFBF2]">
-                      {activeCircle.name}
+                      {activeCommunity.name}
                     </h3>
                     <span className="inline-flex items-center gap-1 rounded-full border border-[#FFFBF2]/15 bg-[#140E24]/75 px-2.5 py-0.5 text-[11px] font-semibold text-[#FACC15]">
                       <Users className="h-3 w-3" aria-hidden="true" />
@@ -511,32 +511,27 @@ export default function CommunityHub({
                     </span>
                   </div>
                   <p className="mt-1 text-xs leading-relaxed text-[#D8D0E8]">
-                    {activeCircle.description}
+                    {activeCommunity.description}
                   </p>
-                  {linkedTrips.length > 0 && (
-                    <div className="mt-2.5 flex flex-wrap gap-1.5">
-                      {linkedTrips.map((trip) => (
-                        <button
-                          key={trip.id}
-                          type="button"
-                          onClick={() => {
-                            if (!onSelectTrip) return;
-                            handleClose();
-                            onSelectTrip(trip.id);
-                          }}
-                          className="cursor-pointer rounded-full border border-[#14B8A6]/35 bg-[#14B8A6]/10 px-2.5 py-0.5 text-[10px] font-bold text-[#14B8A6] transition hover:bg-[#14B8A6] hover:text-[#140E24]"
-                        >
-                          {trip.title}
-                        </button>
-                      ))}
-                    </div>
+                  {onSelectTrip && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleClose();
+                        onSelectTrip(activeCommunity.tripId);
+                      }}
+                      className="mt-2 inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#14B8A6]/35 bg-[#14B8A6]/10 px-2.5 py-0.5 text-[10px] font-bold text-[#14B8A6] transition hover:bg-[#14B8A6] hover:text-[#140E24]"
+                    >
+                      <span>View {activeCommunity.tripTitle} Trip</span>
+                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                    </button>
                   )}
                 </div>
 
                 {user && isMember && (
                   <button
                     type="button"
-                    onClick={handleLeaveCircle}
+                    onClick={handleLeaveCommunity}
                     disabled={isMutatingMembership}
                     className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#FFFBF2]/20 bg-[#140E24]/80 px-3 py-1.5 text-xs font-bold text-[#D8D0E8] transition hover:border-[#E11D74]/60 hover:text-[#FFFBF2] disabled:cursor-not-allowed disabled:opacity-60"
                   >
@@ -563,7 +558,7 @@ export default function CommunityHub({
               {isLoadingMessages ? (
                 <div className="flex h-full flex-col items-center justify-center gap-2 py-12 text-xs text-[#D8D0E8]">
                   <Loader2 className="h-6 w-6 animate-spin text-[#F59E0B]" aria-hidden="true" />
-                  <span>Loading circle messages...</span>
+                  <span>Loading community messages...</span>
                 </div>
               ) : messages.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center rounded-2xl border border-dashed border-[#FFFBF2]/15 bg-[#140E24]/45 px-6 py-12 text-center">
@@ -636,7 +631,7 @@ export default function CommunityHub({
                 <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
                   <div className="flex items-center gap-2 text-xs text-[#D8D0E8]">
                     <Lock className="h-4 w-4 shrink-0 text-[#F59E0B]" aria-hidden="true" />
-                    <span>Sign in to join this circle and message fellow travelers.</span>
+                    <span>Sign in to join {activeCommunity.name} and message fellow travelers.</span>
                   </div>
                   <button
                     type="button"
@@ -653,13 +648,13 @@ export default function CommunityHub({
                     type="text"
                     disabled
                     value=""
-                    placeholder={`Join ${activeCircle.name} to unlock posting...`}
-                    aria-label="Message input locked until you join this circle"
+                    placeholder={`Join ${activeCommunity.name} to unlock posting...`}
+                    aria-label="Message input locked until you join this community"
                     className="min-w-0 flex-1 cursor-not-allowed rounded-xl border border-[#FFFBF2]/10 bg-[#1F1736]/60 px-3.5 py-2.5 text-xs text-[#D8D0E8]/60 placeholder:text-[#D8D0E8]/50"
                   />
                   <button
                     type="button"
-                    onClick={handleJoinCircle}
+                    onClick={handleJoinCommunity}
                     disabled={isLoadingMembership || isMutatingMembership}
                     className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#10B981] to-[#14B8A6] px-4 py-2.5 text-xs font-extrabold text-[#140E24] shadow-md transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
                   >
@@ -668,7 +663,7 @@ export default function CommunityHub({
                     ) : (
                       <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
                     )}
-                    <span>Join {activeCircle.name}</span>
+                    <span>Join {activeCommunity.name}</span>
                   </button>
                 </div>
               ) : (
@@ -679,8 +674,8 @@ export default function CommunityHub({
                       maxLength={1000}
                       value={draftMessage}
                       onChange={(e) => setDraftMessage(e.target.value)}
-                      placeholder={`Message ${activeCircle.name} as ${getSafeAuthorName(user)}...`}
-                      aria-label="Write a message in this traveler circle"
+                      placeholder={`Message ${activeCommunity.name} as ${getSafeAuthorName(user)}...`}
+                      aria-label={`Write a message in ${activeCommunity.name}`}
                       className="min-w-0 flex-1 rounded-xl border border-[#FFFBF2]/15 bg-[#1F1736] px-3.5 py-2.5 text-xs text-[#FFFBF2] placeholder:text-[#D8D0E8]/60 focus:border-[#14B8A6] focus:outline-none"
                     />
                     <button

@@ -64,7 +64,7 @@ export default function PreTripReadinessModule({ trip, trustData, onOpenCommunit
             Privacy-First Lounge
           </span>
           <div className="mt-3">
-            <SectionTitle lead="Community" accent="Hub" className="text-xl sm:text-2xl" />
+            <SectionTitle lead={`${trip.title}`} accent="Community" className="text-xl sm:text-2xl" />
           </div>
           <p className="mt-1.5 text-sm font-bold text-[#D8D0E8]">
             {trustData.campusMeetup.title}
@@ -80,7 +80,7 @@ export default function PreTripReadinessModule({ trip, trustData, onOpenCommunit
               <span>{trustData.campusMeetup.format}</span>
             </p>
             <p className="font-bold text-[#10B981]">
-              No phone numbers shared • Live trip updates &amp; group chat
+              Dedicated {trip.title} room • Real member counts &amp; Google sign-in gated chat
             </p>
           </div>
         </div>
@@ -92,7 +92,7 @@ export default function PreTripReadinessModule({ trip, trustData, onOpenCommunit
             className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#F59E0B] to-[#E11D74] px-5 py-3 text-xs font-extrabold text-[#FFFBF2] shadow-md transition hover:from-[#E11D74] hover:to-[#FACC15]"
           >
             <UserPlus className="h-4 w-4" aria-hidden="true" />
-            <span>Open {trip.title} Community Hub</span>
+            <span>Open {trip.title} Community</span>
           </button>
         </div>
       </div>

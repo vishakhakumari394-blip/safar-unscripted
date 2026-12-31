@@ -1,5 +1,5 @@
 import {
-  COMMUNITY_CIRCLES,
+  DESTINATION_COMMUNITIES,
   DIETARY_PREFERENCES,
   GEAR_RENTAL_CATALOGS,
   TRIP_TRUST_MODULES,
@@ -311,11 +311,11 @@ export const HOME_GUIDE_TOPICS = [
       },
       {
         id: 'gear-meetups-circles',
-        label: 'How do traveler circles & pickups work?',
+        label: 'How do destination communities & pickups work?',
         getAnswer: () => ({
           text: [
-            'Connect with co-travelers inside our privacy-first **Community Hub** (no phone numbers or emails exposed):',
-            ...COMMUNITY_CIRCLES.map((c) => `• **${c.name}** — ${c.description}`),
+            'Every one of our **9 destinations** has its own dedicated community inside **Community Hub** (no phone numbers or emails shared):',
+            ...DESTINATION_COMMUNITIES.map((c) => `• **${c.name}** — ${c.description}`),
             'Every trip lists exact pickup & drop timings upfront (Delhi, Chandigarh, Shimla, Kasol, Haridwar, Jaipur, Gangtok, Gorakhpur, etc.).',
           ].join('\n'),
           tripId: null,
@@ -347,8 +347,8 @@ export function getDestinationGuideQuestions(tripId) {
   const trust = TRIP_TRUST_MODULES[trip.id];
   const profile = WIZARD_TRIP_PROFILES[trip.id];
   const gearItems = trust ? GEAR_RENTAL_CATALOGS[trust.gearCatalogKey] || [] : [];
-  const matchingCircle = COMMUNITY_CIRCLES.find((c) =>
-    c.linkedTripIds.includes(trip.id)
+  const matchingCommunity = DESTINATION_COMMUNITIES.find(
+    (c) => c.slug === trip.id
   );
 
   return [
@@ -451,8 +451,8 @@ export function getDestinationGuideQuestions(tripId) {
           trust?.campusMeetup
             ? `• **Pre-Trip Orientation:** ${trust.campusMeetup.format} (${trust.campusMeetup.dateTime})`
             : '',
-          matchingCircle
-            ? `• Connect in Community Hub under **${matchingCircle.name}** (privacy-first, no emails/phones shown).`
+          matchingCommunity
+            ? `• Join **${matchingCommunity.name}** inside Community Hub (privacy-first, no emails/phones shown).`
             : '',
         ]
           .filter(Boolean)
